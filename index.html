@@ -21995,7 +21995,7 @@ setInterval(()=>{ try{ if(typeof BOOTED!=="undefined"&&BOOTED&&WORLD&&S.created)
 const QDN=[
   ["2.15",["🤝 Trêves : quand un chef accepte une trêve, plus aucune attaque entre vos deux alliances jusqu'à l'heure dite. Si rien n'est signé, la guerre reprend.",
            "⏳ Décisions différées : un chef peut prendre le temps de réfléchir à ta proposition (fusion, paix). Il revient de lui-même avant l'heure promise avec sa vraie décision, et elle est appliquée.",
-           "🏫 Fusion « académie » : les plus forts des deux alliances chez toi, les autres dans l'alliance académie liée par un pacte."]],
+           "🏫 Fusion « académie » : ton alliance est remplie au maximum avec les plus forts des deux alliances ; les autres rejoignent l’alliance académie (pacte) s’ils le veulent, sinon ils partent où ils veulent."]],
   ["2.14",["⏱️ Plus aucune minute d'accélérateur gâchée : l'utilisation auto prend d'abord les accélérateurs du bon type (entraînement pour les troupes…), puis les généraux, les gros d'abord. S'il ne te faut que 10 min et qu'il ne reste que des 1 h, les 50 min en trop te sont rendues en accélérateurs de 5 min et 1 min.",
            "🩹 Les accélérateurs de soins apparaissent enfin dans le sac et dans « Accélérer ». Nouveaux accélérateurs de 1 min (et 5 min pour les soins).",
            "⚔️ Ripostes proportionnées : une alliance attaquée rend à peu près ce qu'elle a reçu (un peu plus), par vagues."]],
@@ -24908,8 +24908,8 @@ setInterval(()=>{ try{ v214Tick(); }catch(e){ console.error(e); } },60e3);
       l'heure avec sa vraie décision (Claude s'il est disponible, sinon son caractère, sa relation avec toi et la
       force des deux alliances), et elle est appliquée.
    3. LA PROPOSITION À BRUTUS (déjà faite avant cette version) est enregistrée : trêve [DRK]–[VEN] jusqu'au 10/12 12:00,
-      réponse de Brutus entre 8h et 11h45. « Fusion académie » si oui : Brutus devient ton 1er R4, les plus forts des
-      deux alliances vont chez [VEN] (40 places), les plus faibles restent ou vont chez [DRK] qui devient ton
+      réponse de Brutus entre 8h et 11h45. « Fusion académie » si oui : Brutus devient ton 1er R4, [VEN] est rempli au maximum avec les plus forts des
+      deux alliances, les autres vont chez [DRK] S'ILS LE VEULENT (sinon ils partent ailleurs) ; [DRK] qui devient ton
       alliance académie (pacte). Si non : la guerre reprend à 12:00.
    Préfixe : v215.
    ========================================================= */
@@ -24967,15 +24967,19 @@ Décide vraiment. Réponds en JSON : {"reponse":"ton message à ${S.name}","deci
   if(D.kind==="academie") v215Academy(D,o); else { fusW().q.push({tag:D.tag,by:o.id,at:now()+60e3}); } save(); }
 function v215Academy(D,L){ const mt=myTag(), A=allyOf(mt), B=allyOf(D.tag); if(!A||!B) return;
   const all=[...allyBots(mt),...allyBots(D.tag)].filter(o=>botSim(o).state==="actif"&&!(typeof spIs==="function"&&spIs(o))).sort((x,y)=>botPower(y)-botPower(x));
-  const cap=Math.min(allyMax(A)-1,40); const toV=[L,...all.filter(o=>o!==L)].slice(0,cap), toV_ids=new Set(toV.map(o=>o.id));
-  let inV=0, inD=0; for(const o of all){ const s=botSim(o), dest=toV_ids.has(o.id)?mt:D.tag; if(s.ally!==dest){ s.ally=dest; o.bot.ally=dest; o.bot.allyName=allyOf(dest).name; s.posTag=null; try{ botFeed(o,"join",allyOf(dest).name,{tag:dest}); }catch(e){} } dest===mt?inV++:inD++; }
+  // v2.15b (Anas 22h28) : [VEN] rempli au maximum avec les meilleurs des deux ; les autres vont à l'académie S'ILS LE VEULENT, sinon ils partent où ils veulent
+  const cap=allyMax(A)-1; const toV=[L,...all.filter(o=>o!==L)].slice(0,cap), toV_ids=new Set(toV.map(o=>o.id));
+  let inV=0, inD=0, gone=0; for(const o of all){ const s=botSim(o); let dest=toV_ids.has(o.id)?mt:D.tag;
+    if(dest===D.tag){ const rel=(s.rel.me||{}).v||0, exV=s.ally===mt, p=0.55+0.3*s.mind.loy-0.25*s.mind.amb+rel/200-(exV?0.15:0); if(Math.random()>p) dest=null; }
+    if(s.ally!==dest){ s.ally=dest; o.bot.ally=dest; s.posTag=null; if(dest){ o.bot.allyName=allyOf(dest).name; try{ botFeed(o,"join",allyOf(dest).name,{tag:dest}); }catch(e){} } else { o.bot.allyName=""; try{ botFeed(o,"leave",allyOf(D.tag).name,{tag:D.tag}); }catch(e){} } }
+    dest===mt?inV++:dest?inD++:gone++; }
   A.r4=[L.id,...(A.r4||[]).filter(x=>x!==L.id&&toV_ids.has(x))].slice(0,4);
   const nl=allyBots(D.tag).sort((x,y)=>botPower(y)-botPower(x))[0]; if(nl){ B.leader=nl.id; B.r4=(B.r4||[]).filter(x=>allyBots(D.tag).some(o=>o.id===x)); }
   try{ allyOf(mt).rel[D.tag]="pact"; B.rel[mt]="pact"; }catch(e){}
   try{ allyTerritories(); }catch(e){}
   try{ gzAdd("pact",4,`Fusion : [${D.tag}] et [${mt}] s'unissent`,{sub:`${botLabel(L)} devient R4 de [${mt}] ; [${D.tag}] devient l'alliance académie (${inD} membres).`}); }catch(e){}
   try{ chatSay(botLabel(L),`Les Dragons Noirs et [${mt}] ne font plus qu'un. Les plus forts ici, les autres à l'académie [${D.tag}]. On avance ensemble.`,"ally"); }catch(e){}
-  sendMail("alliance","🤝 Fusion académie faite",`${botLabel(L)} est ton 1er R4`,{type:"text",text:`${botLabel(L)} a accepté.\n• [${mt}] : ${inV} membres (les plus forts des deux alliances), ${L.bot.name} est ton 1er R4.\n• [${D.tag}] : ${inD} membres, devient ton alliance académie (pacte), chef : ${nl?nl.bot.name:"?"}.`}); }
+  sendMail("alliance","🤝 Fusion académie faite",`${botLabel(L)} est ton 1er R4`,{type:"text",text:`${botLabel(L)} a accepté.\n• [${mt}] : ${inV} membres (alliance pleine avec les plus forts des deux), ${L.bot.name} est ton 1er R4.\n• [${D.tag}] : ${inD} membres ont choisi l'académie (pacte), chef : ${nl?nl.bot.name:"?"}.${gone?`\n• ${gone} ont préféré partir ailleurs.`:""}`}); }
 function v215Tick(){ if(typeof BOOTED==="undefined"||!BOOTED||!WORLD) return; const R=v215W(), t=now();
   for(const x of R.tr) if(!x.done&&t>=x.until) v215EndTruce(x);
   for(const x of R.tr) if(!x.done&&relOf(x.a,x.b)==="war") { try{ allyOf(x.a).rel[x.b]="neutral"; allyOf(x.b).rel[x.a]="neutral"; }catch(e){} }   // rien ne doit la rallumer avant l'heure
