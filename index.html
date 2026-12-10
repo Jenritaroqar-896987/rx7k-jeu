@@ -21990,8 +21990,7 @@ setInterval(()=>{ try{ if(typeof BOOTED!=="undefined"&&BOOTED&&WORLD&&S.created)
    Nouvelle partie : rien à montrer. ⚠️ Ne jamais lister ici le contenu des scénarios secrets.
    ========================================================= */
 const QDN=[
-  ["2.31",["☁️ Au démarrage, ta partie du cloud est reprise automatiquement : plus de bouton « Garder celle de cet appareil ». Et une petite partie ne peut plus écraser une partie plus avancée dans le cloud."]],
-  ["2.31",["☁️ Au démarrage, plus de bouton « Garder celle de cet appareil » : seulement « Reprendre ma partie du cloud ». Et si l'appareil a perdu ta partie, la reprise du cloud se fait toute seule.",
+  ["2.31",["☁️ Au démarrage, plus de bouton « Garder celle de cet appareil ». Entre deux parties différentes, c'est la plus avancée qui gagne : partie perdue sur l'appareil → le cloud est repris tout seul ; sauvegarde importée plus avancée → elle remplace le cloud.",
            "🛡️ Une partie neuve ne peut plus jamais écraser ta vraie partie dans le cloud."]],
   ["2.30",["🧠 Les grands moments de la diplomatie sont écrits par Claude, avec le caractère et la mémoire du chef qui parle : paix, pacte, déclaration de guerre, pacte rompu, trêve, reddition, fusion, QG détruit. En privé et dans le chat du Royaume. 2 par jour au plus, pour ménager tes utilisations."]],
   ["2.29",["📲 Quand tu écris en privé à quelqu'un hors ligne, ta notification le fait revenir : 1 à 8 min pour un chef, un membre de ton alliance, un ennemi en guerre ou un proche, 3 à 20 min sinon. Un joueur inactif ne revient pas."]],
@@ -25819,6 +25818,21 @@ clAsk=function(M){ const d=new Date(M.w||0), el=document.createElement("div"); e
   document.body.appendChild(el); };
 const _clPushV231=clPush;
 clPush=async function(force){ try{ const M=CL.meta, L=clSum(S); if(M&&M.n&&M.created!==L.created&&(M.castle||0)>Math.max(5,(L.castle||1))) { CL.dirty=false; return; } }catch(e){} return _clPushV231.apply(this,arguments); };
+/* v2.31b : deux parties différentes → c'est la plus avancée qui gagne. Cloud plus avancé → on le reprend (tout seul si la partie
+   de l'appareil est neuve, sinon l'écran à un seul bouton) ; appareil plus avancé (ex. sauvegarde importée) → il remplace le cloud. */
+clInit=async function(){ try{
+    if(!(window.claude&&typeof window.claude.use==="function")) return;
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]); if(!db||!user) return;
+    const uid=await user.id(); if(!uid) return; CL.db=db; CL.uid=uid; CL.on=true;
+    const m=await clCol().doc("save-meta").get(); CL.meta=m.exists?m.data():null;
+    const M=CL.meta, L=clSum(S);
+    if(M&&M.n){
+      if(M.created===L.created&&(M.w||0)>(L.w||0)+5000){ await clRestore(M,"auto"); return; }
+      if(M.created!==L.created){ const cloudBig=(M.castle||0)>(L.castle||1)||((M.castle||0)===(L.castle||1)&&(M.power||0)>(L.power||0));
+        if(cloudBig){ if(v206Fresh()){ await clRestore(M,"auto"); return; } CL.ready=false; clAsk(M); return; }
+        CL.meta=Object.assign({},M,{created:L.created,castle:0}); } }
+    CL.ready=true; CL.dirty=true; setTimeout(()=>clPush(true),4000);
+  }catch(e){ CL.err=String(e&&e.message||e); console.error("cloud",e); CL.ready=true; } };
 
 /* ===== 99-demarrage.js ===== */
 /* v0.38 : démarrage en 2 temps — on charge la partie (IndexedDB ou navigateur), on affiche « le royaume avance… »,
