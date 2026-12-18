@@ -17453,7 +17453,12 @@ function cmdWants(B,tag,on,t){ if(B.sw) return null; const mt=myTag();
   // v1.08 : pas plus de rassemblements EN PRÉPARATION que de cibles (1, ou 2 s'il y a du monde) : les membres ne s'éparpillent pas
   const gath=rallies().filter(R=>!R.done&&R.tag===tag&&!R.solo&&!R.wear&&R.kind==="sanct"&&t<R.gather); if(gath.length>=(P.K||1)&&!gath.some(R=>R.tgt==="sc_"+B.sid)) return false;
   const dz=/^[sf]\d/.test(B.key||"");   /* v3.38 derby : des VAGUES (2 rassemblements en préparation, 3 en route) */
-  return {open:dz?2:1, all:dz?(x.dbl?3:2):(x.dbl?2:1), lead:x.lead, dbl:x.dbl, allin:!!x.allin}; }   /* v1.08 : un seul rassemblement par cible (+ l'usure du double rally) : pas de troupes éparpillées */
+  /* v3.38b (Anas : « les chefs de rallye, c'est ceux qui ont les meilleures stats ») : un chef ne mène jamais 2 rassemblements à la fois ;
+     la 2e vague est menée par le meilleur en stats SUIVANT (parmi les 6 meilleurs de l'alliance), sinon pas de 2e vague */
+  let lead=x.lead; if(dz){ const busyL=new Set(rallies().filter(R=>!R.done&&!R.solo&&!R.wear&&R.kind==="sanct").map(R=>R.by));
+    if(lead&&busyL.has(lead.id)){ const top6=allyBots(tag).filter(o=>CC_RALLY[botSim(o).bld.cc||0]).sort((a,b)=>swStatF(b.id)-swStatF(a.id)).slice(0,6);
+      lead=top6.find(o=>!busyL.has(o.id)&&botIsOn(o)&&!botBusy(o)&&trCount(botFree(o))>=5000)||null; if(!lead) return false; } }
+  return {open:dz?2:1, all:dz?(x.dbl?3:2):(x.dbl?2:1), lead, dbl:x.dbl, allin:!!x.allin}; }   /* v1.08 : un seul rassemblement par cible (+ l'usure du double rally) : pas de troupes éparpillées */
 /* juste après un rassemblement : 1 kamikaze qui arrive juste avant, s'il y a du monde */
 function cmdAfterLaunch(B,tag,R,on,cmd){ if((cmd.dbl&&!cmd.allin)||on.length<6||Math.random()>0.5) return; const k=on.filter(o=>o.id!==R.by&&!botBusy(o)).slice(4).sort(()=>Math.random()-.5)[0]; if(k) cmdSolo(k,B,tag,R.arrive-6e3-Math.random()*5e3); }
 /* le commandant se souvient de chaque combat (échecs répétés → il change de cible) */
