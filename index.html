@@ -12777,7 +12777,13 @@ deployRally=function(m,o){ if(!(o&&o.kind==="sanct"&&m.kind==="rally")) return _
   R.mem.push({who:"me",troops:m.troops,sk:myFirstSkill(m.heroes),t:now(),at:now(),hs:myHeroSnap(m.heroes)}); m.rid=R.id; m.phase="wait"; m.t0=now(); m.t1=R.gather;
   chatSay(S.name,`rally sur ${scName(o.sid)} dans ${T/60e3} min, rejoignez !`,"ally"); FM_RALLY=null; return true; };
 /* formation : en renfort, on ne peut pas dépasser la place libre de la garnison */
-const _fmCapSC=fmCap; fmCap=function(){ let c=_fmCapSC(); const o=FM&&WORLD.byId[FM.tid]; if(o&&o.kind==="sanct"&&FM.kind==="reinforce"){ const B=scLiveB(o.sid); if(B) c=Math.min(c,Math.max(0,scGarCap(B)-scGarTotal(B))); } return c; };
+/* v3.38d : la place pour toi : les plus petites marches de bots rentrent jusqu'à repasser sous la capacité */
+function v338Make(B){ if(!B||!B.occ) return; const cap=scGarCap(B); let k=0;
+  while(scGarTotal(B)>cap*1.02&&k++<20){ const w=(B.gar||[]).filter(g=>g.who!=="me"&&g.who!==B.occ.lead).sort((a,b)=>trCount(a.troops)-trCount(b.troops))[0]; if(!w) break; B.gar=B.gar.filter(g=>g!==w); } }
+const _fmCapSC=fmCap; fmCap=function(){ let c=_fmCapSC(); const o=FM&&WORLD.byId[FM.tid]; if(o&&o.kind==="sanct"&&FM.kind==="reinforce"){ const B=scLiveB(o.sid); if(B){ let room=scGarCap(B)-scGarTotal(B);
+    /* v3.38d (Anas, 18/12) : dans un bâtiment de TON alliance, tu es prioritaire : les marches des bots (sauf le chef) te laissent la place (les plus petites rentrent à l'arrivée) */
+    if(B.occ&&B.occ.tag===myTag()) room+=(B.gar||[]).filter(g=>g.who!=="me"&&g.who!==B.occ.lead&&WORLD.byId[g.who]&&WORLD.byId[g.who].bot).reduce((a,g)=>a+trCount(g.troops),0);
+    c=Math.min(c,Math.max(0,room)); } } return c; };
 /* arrivée : la marche gagnante reste en GARNISON ; renfort = garnison jusqu'à la fin de la bataille ; complément = troupes seulement */
 const _arriveSC=arrive;
 arrive=function(m){ const o=WORLD.byId[m.tid]; if(!o||o.kind!=="sanct") return _arriveSC(m); const B=scLiveB(o.sid), mt=myTag();
@@ -12794,10 +12800,10 @@ arrive=function(m){ const o=WORLD.byId[m.tid]; if(!o||o.kind!=="sanct") return _
     startBack(m); return; }
   if(m.kind==="reinforce"){ if(!B||!B.occ||B.occ.tag!==mt){ toast("Le bâtiment n'est plus à ton alliance : tes troupes rentrent"); startBack(m); return; }
     if(m.top){ const g=worldState().marches.find(x=>x!==m&&x.kind==="reinforce"&&x.tid===m.tid&&x.phase==="work"&&!x.top);
-      if(g){ g.troops=mergeTroops([g.troops,m.troops]); worldState().marches=worldState().marches.filter(x=>x!==m); renderMarchPanel(); toast(`🛡️ +${fmt(trCount(m.troops))} soldats ajoutés à ta garnison (mêmes héros)`); save(); return; }
+      if(g){ g.troops=mergeTroops([g.troops,m.troops]); worldState().marches=worldState().marches.filter(x=>x!==m); try{ v338Make(B); }catch(e){} renderMarchPanel(); toast(`🛡️ +${fmt(trCount(m.troops))} soldats ajoutés à ta garnison (mêmes héros)`); save(); return; }
       m.top=false; }
     if(scGarEntries(B).filter(g=>g.who!=="me").length>=SC_GMAX){ toast("La garnison est complète (15 gouverneurs)"); startBack(m); return; }
-    toGar(trCount(m.troops)); scLeadPick(B); toast(`🛡️ Renfort arrivé à ${scName(o.sid)}`); return; }
+    toGar(trCount(m.troops)); scLeadPick(B); v338Make(B); toast(`🛡️ Renfort arrivé à ${scName(o.sid)}`); return; }
   if(m.kind==="scout"){ scScoutReport(o); startBack(m); return; }
   startBack(m); };
 const _napGuardSC=napGuard; napGuard=function(kind,tid){ const o=WORLD&&WORLD.byId[tid]; if(o&&o.kind==="sanct") return false; return _napGuardSC(kind,tid); };
@@ -12838,7 +12844,10 @@ function garRecall(){ const B=scLiveB(GAR.sid), o=scObj(GAR.sid); for(const m of
 /* compléter sa garnison : SEULEMENT des troupes (les héros restent ceux de la 1re marche ; pour changer de héros → rappeler puis renvoyer) */
 function garTopUp(){ const B=scLiveB(GAR.sid); if(!B) return; const me=scGarEntries(B).find(g=>g.who==="me"); if(!me) return; const W=worldState(), o=scObj(GAR.sid);
   if(W.marches.length>=marchQueues()) return toast("Toutes tes files de marche sont occupées");
-  const miss=Math.min((me.cap||0)-trCount(me.troops),scGarCap(B)-scGarTotal(B)), tr=pickTroops(availTroops(),miss), n=trCount(tr); if(n<50) return toast("Pas de troupes disponibles");
+  /* v3.38d (Anas) : on complète jusqu'à la VRAIE capacité de déploiement de la marche (ses héros), pas jusqu'à la taille d'envoi ; et les bots te laissent la place */
+  const hero=(me.march&&me.march.heroes)||me.heroes||[], full=Math.max(me.cap||0,deployCap(hero)); if(me.march) me.march.cap0=full;
+  const bump=(B.occ&&B.occ.tag===myTag())?(B.gar||[]).filter(g=>g.who!=="me"&&g.who!==B.occ.lead&&WORLD.byId[g.who]&&WORLD.byId[g.who].bot).reduce((a,g)=>a+trCount(g.troops),0):0;
+  const miss=Math.min(full-trCount(me.troops),scGarCap(B)-scGarTotal(B)+bump), tr=pickTroops(availTroops(),miss), n=trCount(tr); if(n<50) return toast("Pas de troupes disponibles");
   for(const t of TYPES) for(const [T,c] of Object.entries(tr[t])) if(c) {}            // les troupes sont réservées par la marche (availTroops les déduit)
   const c=scCtr(o), go=scCap(o.sid,Math.max(5,Math.hypot(c.x-W.me.x-1,c.y-W.me.y-1)*MARCH_SEC_PER_TILE)*1000);
   W.marches.push({id:W.seq++,kind:"reinforce",top:true,tid:o.id,tx:c.x-.5,ty:c.y-.5,heroes:[],troops:tr,kinds:TYPES.filter(t=>Object.values(tr[t]).some(v=>v>0)),phase:"go",t0:now(),t1:now()+go,go,load:{},items:[]});
@@ -22101,6 +22110,7 @@ setInterval(()=>{ try{ if(typeof BOOTED!=="undefined"&&BOOTED&&WORLD&&S.created)
    Nouvelle partie : rien à montrer. ⚠️ Ne jamais lister ici le contenu des scénarios secrets.
    ========================================================= */
 const QDN=[
+  ["3.38d",["🛡️ Garnison des Sanctuaires : « Compléter » remplit ta marche jusqu'à sa vraie capacité (héros), plus seulement jusqu'au nombre envoyé au départ. Dans un bâtiment de ton alliance tu es prioritaire : les plus petites marches de bots te laissent la place."]],
   ["3.38c",["🏰 L'image de ton château (et de celui des autres) s'affiche à nouveau dans les fiches de rassemblement et les classements (il y avait un « ? »).","💬 Le royaume ne parle plus de la « Salle des Gouverneurs » quand ta puissance grimpe en dehors de cet évènement."]],
   ["3.38",["⛩️ Batailles des Sanctuaires et Forteresses = vrais derbies : les alliances lancent des vagues de rassemblements, usent les garnisons avec plus d'attaques simples, tentent plus vite le tout pour le tout et n'abandonnent pas après un échec. Les défenseurs recomplètent leur garnison plus vite."]],
   ["3.37",["⛩️ Sanctuaires : une alliance ne peut plus jamais avoir deux batailles à la même heure. Les inscriptions en double de demain sont corrigées (un courrier détaille les changements).","🛠️ Petits réglages des alliances."]],
