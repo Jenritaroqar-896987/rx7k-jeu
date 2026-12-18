@@ -5159,6 +5159,8 @@ const IMG = {};
 img.err={};
 function img(k){ if(!ASSETS[k]) return null; if(!IMG[k]){ const i=new Image(); i.onload=()=>WV.dirty=true; i.onerror=()=>{ const n=(img.err[k]=(img.err[k]||0)+1); if(n<=4) setTimeout(()=>{ if(IMG[k]===i) delete IMG[k]; WV.dirty=true; },[1000,3000,8000,20000][n-1]); }; i.src=ASSETS[k]+(img.err[k]?(ASSETS[k].includes("?")?"&":"?")+"r="+img.err[k]:""); IMG[k]=i; } return IMG[k].complete?IMG[k]:null; }
 const castleTier = L => L>=30?6:L>=25?5:L>=19?4:L>=13?3:L>=7?2:1;   // v3.16 : 6 paliers comme Kingshot (1-6, 7-12, 13-18, 19-24, 25-29, 30)
+/* v3.38c : clé d'image du château (les anciennes monde_chateau_1..4/6 n'existent plus dans l'artefact → « ? » dans la fiche de rassemblement) */
+const castleKey = L => ASSETS["mc2_t1"]?"mc2_t"+castleTier(L):"monde_chateau_5";
 const castleImg = L => ASSETS["mc2_t1"]?img("mc2_t"+castleTier(L)):ASSETS["mc_t1"]?img("mc_t"+castleTier(L)):img("monde_chateau_"+Math.min(5,1+Math.floor((Math.min(30,L)-1)/6)));   // v0.49 : 5 châteaux (1-6, 7-12, 13-18, 19-24, 25+)
 const RES_IMG = {bread:"monde_ressource_ble",wood:"monde_ressource_bois",stone:"monde_ressource_pierre",iron:"monde_ressource_fer"};
 const RES_N = {bread:"Champ de Blé",wood:"Bosquet de Bois",stone:"Carrière de Pierre",iron:"Mine de Fer"};
@@ -8150,7 +8152,7 @@ let warTab="rally", rallyView=null;
 function openWar(tab){ if(tab) warTab=tab; rallyView=null; showScreen("war"); renderWar(); }
 function terName(o){ return o&&o.dragon?"Vorgath l'Écarlate (Dragon)":"Terreur Niv. "+(o?o.lvl:"?"); }
 function cibleBox(R){ const o=R.tgt==="me"?null:WORLD.byId[R.tgt], me=worldState().me;
-  const pic=R.kind==="bear"?(ASSETS.monde_bete_ours?`<img src="${ASSETS.monde_bete_ours}">`:`<span style="font-size:58px">🐻</span>`):R.kind==="terror"?(o&&o.dragon&&ASSETS.monde_dragon?`<img src="${ASSETS.monde_dragon}">`:`<span style="font-size:58px">${o&&o.dragon?"🐉":"🦁"}</span>`):R.kind==="hqb"?(ASSETS.monde_forteresse?`<img src="${ASSETS.monde_forteresse}">`:`<span style="font-size:58px">🏯</span>`):R.kind==="sanct"?(()=>{ const k=o?scImgKey(o.sid):"monde_chateau_5"; return ASSETS[k]?`<img src="${ASSETS[k]}">`:`<span style="font-size:58px">⛩️</span>`; })():(()=>{ const L=R.tgt==="me"?lvl("castle"):botLevel(o), im=ASSETS["monde_chateau_"+Math.min(6,1+Math.floor((L-1)/5))]; return im?`<img src="${im}">`:"🏰"; })();
+  const pic=R.kind==="bear"?(ASSETS.monde_bete_ours?`<img src="${ASSETS.monde_bete_ours}">`:`<span style="font-size:58px">🐻</span>`):R.kind==="terror"?(o&&o.dragon&&ASSETS.monde_dragon?`<img src="${ASSETS.monde_dragon}">`:`<span style="font-size:58px">${o&&o.dragon?"🐉":"🦁"}</span>`):R.kind==="hqb"?(ASSETS.monde_forteresse?`<img src="${ASSETS.monde_forteresse}">`:`<span style="font-size:58px">🏯</span>`):R.kind==="sanct"?(()=>{ const k=o?scImgKey(o.sid):"monde_chateau_5"; return ASSETS[k]?`<img src="${ASSETS[k]}">`:`<span style="font-size:58px">⛩️</span>`; })():(()=>{ const L=R.tgt==="me"?lvl("castle"):botLevel(o), im=ASSETS[castleKey(L)]; return im?`<img src="${im}">`:"🏰"; })();
   const nm=R.kind==="bear"?"Ours Enragé (Chasse à l'Ours)":R.kind==="terror"?terName(o):whoName(R.tgt);
   return `<div class="wr-cible"><b class="ol">Cible</b><div class="wr-pic">${pic}</div><b class="ol">${esc(nm.replace(/^\[\w+\]/,""))}</b><small>📍 À ${Math.round(Math.hypot(R.tx-me.x,R.ty-me.y))}km</small></div>`; }
 function avRow(list,max){ return list.slice(0,max||6).map(m=>`<div class="wr-av" onclick="event.stopPropagation();${m.who==="me"?"openProfile()":`openBotProfile('${m.who}','war')`}">${m.who==="me"?avatarInner():whoAv(m.who)}</div>`).join(""); }
@@ -12952,8 +12954,8 @@ function scTest(){ if(!IS_TEST) return; if(!WORLD) buildWorld(); const C=scW(), 
   const dfn=(C.ctrl[s.id]||{}).tag||null; C.b["T"+Math.floor(t/1000)+":"+s.id]={sid:s.id,key:"T",season:scPhase("s").season,start:t,end:t+SC_LEN,att:[...(mt?[mt]:[]),...tags].filter(g=>g!==dfn),def:dfn,hist:[],war:{},clr:{},kp:{},autoMine:true};
   EVL.t=0; save(); toast(`🧪 Bataille de ${scName(s.id)} dans 1 min`); renderSC(); }
 /* classement : le château à côté de la photo */
-function rkCastle(w){ let k=null; if(w==="me"){ const id=S.skin?skinEq(S.skin,"c"):null; k=id&&SKIN[id].img&&ASSETS[SKIN[id].img]?SKIN[id].img:"monde_chateau_"+Math.min(5,1+Math.floor((Math.min(30,lvl("castle"))-1)/6)); }
-  else { const o=WORLD&&WORLD.byId[w]; if(o&&o.bot){ const id=botSkinOf(o,"c"); k=id&&SKIN[id].img&&ASSETS[SKIN[id].img]?SKIN[id].img:"monde_chateau_"+Math.min(5,1+Math.floor((Math.min(30,botLevel(o))-1)/6)); } }
+function rkCastle(w){ let k=null; if(w==="me"){ const id=S.skin?skinEq(S.skin,"c"):null; k=id&&SKIN[id].img&&ASSETS[SKIN[id].img]?SKIN[id].img:castleKey(lvl("castle")); }
+  else { const o=WORLD&&WORLD.byId[w]; if(o&&o.bot){ const id=botSkinOf(o,"c"); k=id&&SKIN[id].img&&ASSETS[SKIN[id].img]?SKIN[id].img:castleKey(botLevel(o)); } }
   return `<span class="rkcastle">${k&&ASSETS[k]?`<img src="${ASSETS[k]}">`:""}</span>`; }
 
 /* v0.65b : on peut attaquer n'importe quel bâtiment ; si c'est un allié du NAP / pacte, on demande confirmation (incident) */
@@ -22099,6 +22101,7 @@ setInterval(()=>{ try{ if(typeof BOOTED!=="undefined"&&BOOTED&&WORLD&&S.created)
    Nouvelle partie : rien à montrer. ⚠️ Ne jamais lister ici le contenu des scénarios secrets.
    ========================================================= */
 const QDN=[
+  ["3.38c",["🏰 L'image de ton château (et de celui des autres) s'affiche à nouveau dans les fiches de rassemblement et les classements (il y avait un « ? »).","💬 Le royaume ne parle plus de la « Salle des Gouverneurs » quand ta puissance grimpe en dehors de cet évènement."]],
   ["3.38",["⛩️ Batailles des Sanctuaires et Forteresses = vrais derbies : les alliances lancent des vagues de rassemblements, usent les garnisons avec plus d'attaques simples, tentent plus vite le tout pour le tout et n'abandonnent pas après un échec. Les défenseurs recomplètent leur garnison plus vite."]],
   ["3.37",["⛩️ Sanctuaires : une alliance ne peut plus jamais avoir deux batailles à la même heure. Les inscriptions en double de demain sont corrigées (un courrier détaille les changements).","🛠️ Petits réglages des alliances."]],
   ["3.36",["🌌 Le Néant Étoilé fait peau neuve, comme dans Kingshot : le cube éclate en cristaux, un énorme trou noir lumineux s'ouvre au-dessus du socle et tourne pendant de longues minutes, puis se referme et le cube se reforme."]],
@@ -26708,7 +26711,7 @@ function v252Scene(before,after,gain){ if(typeof brMode!=="function"||!brMode())
   if(pool.length<3) return;
   const desc=pool.map(x=>`${x.k} = ${nick(x.o)} (${x.role}, puissance ${short(botPower(x.o))}, canal « ${x.chan} »)`).join(" ; ");
   const sys=`Tu écris une courte scène de chat dans un jeu de stratégie français (comme Kingshot). Français correct et naturel, phrases courtes de joueurs, quelques émojis possibles (sauf Spartan). Pas de méchanceté gratuite, de la surprise, du respect, de la rivalité, de l'humour.
-Ce qui vient de se passer : ${S.name} (chef de [${mt}]) vient de faire exploser sa puissance pendant la Salle des Gouverneurs : ${short(before)} → ${short(after)} (+${short(gain)}). Il est maintenant n°${R.me} des joueurs du royaume${R.first&&R.first.id!=="me"?`, derrière ${R.first.id==="b11"?"Spartan":nick(WORLD.byId[R.first.id])} (${short(R.first.p)})`:" (n°1 !)"}. Spartan est à ${short(spP)}. Les baleines ont déjà fait énormément de points aujourd'hui.
+Ce qui vient de se passer : ${S.name} (chef de [${mt}]) vient de faire exploser sa puissance${(typeof hogAt==="function"&&hogAt().live)?" pendant la Salle des Gouverneurs":" en quelques minutes (AUCUN évènement en cours : ne parle PAS de la Salle des Gouverneurs ni d'un autre évènement)"} : ${short(before)} → ${short(after)} (+${short(gain)}). Il est maintenant n°${R.me} des joueurs du royaume${R.first&&R.first.id!=="me"?`, derrière ${R.first.id==="b11"?"Spartan":nick(WORLD.byId[R.first.id])} (${short(R.first.p)})`:" (n°1 !)"}. Spartan est à ${short(spP)}. ${(typeof hogAt==="function"&&hogAt().live)?"Les baleines ont déjà fait énormément de points aujourd'hui.":""}
 Personnages : ${desc}.
 Réponds avec UN SEUL objet JSON : {"lignes":[{"qui":"A","texte":"..."},...]} — 4 à 7 lignes, chacun parle dans son canal, les spectateurs d'abord.`;
   brQueue(()=>brCall(brMode(),sys,"Écris la scène.",500)).then(t=>{ const j=brJSON(t), Ls=Array.isArray(j.lignes)?j.lignes.slice(0,7):[]; let d=4000;
