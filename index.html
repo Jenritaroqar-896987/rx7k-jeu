@@ -29674,7 +29674,8 @@ const v360N=o=>+String(o.id).slice(1)||1;
 
 /* ---------- 1. territoires ---------- */
 function v360Zone(x,y,own){ if(own){ const c=allyCenter(own); if(c&&Math.hypot(x+.5-c.x,y+.5-c.y)<=terrR(own)) return null; }
-  for(const g of Object.keys(allyW())){ if(g===own||!allyOf(g)||!allyBots(g).length) continue; const c=allyCenter(g); if(c&&Math.hypot(x+.5-c.x,y+.5-c.y)<=terrR(g)+0.5) return g; } return null; }
+  for(const g of Object.keys(allyW())){ if(g===own||!allyOf(g)||!allyBots(g).length||v217Ruin(g)) continue; const c=allyCenter(g);   /* QG en ruine = plus de zone */
+     if(c&&Math.hypot(x+.5-c.x,y+.5-c.y)<=terrR(g)+0.5) return g; } return null; }
 function v360Ok(x,y,own){ return !v360Zone(x,y,own)||inPlaza(x,y); }
 /* une place libre au bord du territoire de foe, du côté de (tx,ty) */
 function v360Edge(foe,tx,ty,own,seed,spread){ const c=allyCenter(foe); if(!c) return null; const r=terrR(foe), a0=Math.atan2(ty-c.y,tx-c.x);
