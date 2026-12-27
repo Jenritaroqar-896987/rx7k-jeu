@@ -21818,7 +21818,8 @@ setInterval(()=>{ try{ if(typeof BOOTED!=="undefined"&&BOOTED&&WORLD&&S.created)
    ========================================================= */
 const QDN=[
   ["4.50",["🏰 Les châteaux de la carte sont en 3D : fort de pierre aux toits bleu nuit (19 à 24), palais blanc et or (25 à 29), château de cristal couronné (30). Au premier coup d'œil, on sait à qui on a affaire.",
-    "🚩 Leurs drapeaux flottent, les braseros brûlent et les cristaux scintillent, en demandant moins de travail à ton téléphone qu'avant."]],
+    "🚩 Leurs drapeaux flottent, les braseros brûlent et les cristaux scintillent, en demandant moins de travail à ton téléphone qu'avant.",
+    "🎭 Apparences : tu peux retirer un château ou une marche pour revenir à celui de base. Les bonus restent."]],
   ["4.49",["🗺️ La carte du royaume passe en 3D, comme ta ville : champs, bois, carrières, mines, camps, et de vraies forêts entre les villes. On y croise un lac, une cascade, une montagne, un moulin, un hameau, des ruines… et tout existe aussi sous la neige.",
     "🐺 Les bêtes ont été sculptées poil par poil. Deux nouvelles têtes : le Sanglier Furieux, et la Terreur qui a enfin son propre visage.",
     "🎨 150 images réparées : le blanc qui avait disparu des héros, des icônes et des visages est revenu."]],
@@ -28923,7 +28924,7 @@ function v352Tag(st,id){ const s=skinState(st,id), v=st.own[id];
   if(s==="lock") return `<i class="kslock">🔒</i>`;
   return `<span class="kstime">🕘 ${v?dur(v-now()):"Permanent"}</span>`+(s==="eq"?`<i class="kseq">✔</i>`:""); }
 function v352Btn(id){ const F=SKIN[id], st=mySkin(), s=skinState(st,id);
-  if(s==="eq") return F.k==="f"?`<button class="ksbtn grey" onclick="skinUnequip('f')">Équipé · retirer</button>`:`<button class="ksbtn grey" disabled>Équipé</button>`;
+  if(s==="eq") return `<button class="ksbtn grey" onclick="${F.k==="f"?"skinUnequip('f')":`skinEquip('${id}')`}">Équipé · retirer</button>`;   // v4.50 : on peut aussi revenir au château ou à l'armée de base (les bonus restent)
   if(s==="own") return `<button class="ksbtn green" onclick="skinEquip('${id}')">Utiliser</button>`;
   if(DECO_SHOP.find(d=>d.id===id)){ const i=DECO_SHOP.findIndex(d=>d.id===id); return `<button class="ksbtn blue" onclick="decoBuy(${i})">Obtenir · 💎 ${fmt(DECO_SHOP[i].cost)}</button>`; }
   if(Object.values(SKIN_OF_PACK).includes(id)) return `<button class="ksbtn blue" onclick="openShop('perma')">Obtenir</button>`;
@@ -33630,7 +33631,7 @@ function v434Ouvre(id,k){ id=id||"c_sphere"; v352Sel.c=id; V434.pvi=id; V434.pv=
       nm.innerHTML=`${SKIN[id].n}<small class="nn434">Niveau ${V434_R[k]}${N?` · ${N}`:""}</small>`;
       P.insertAdjacentHTML("beforeend",`<button class="ksbon nv436" onclick="v436Ouvre()"><img src="${ASSETS.ic_presbadge||""}" alt=""><small>Tous les<br>niveaux</small></button><div class="n434">${v436Ech().filter(x=>x[0]===id).map(([,i])=>`<button class="${i===k?"on":""}${i>Math.max(1,L)?" lk":""}" onclick="v434Voir(${i})">${V434_R[i]}</button>`).join("")}</div>`);
       const tr=P.querySelector(".tour431"), bn=P.querySelector(".ksban"); if(tr) tr.style.cssText=`top:auto;left:auto;right:9px;width:84px;text-align:right;line-height:1.15;bottom:${(bn?bn.offsetHeight:60)+16}px`;
-      if(L){ const eq=st.eq.c===id&&v434Look(st,id)===k; ft.innerHTML=k<=L?(eq?`<button class="ksbtn grey" disabled>Équipé</button>`:`<button class="ksbtn green" onclick="v434Use('${id}',${k})">Utiliser</button>`):v434Pret(id,k)?`<button class="ksbtn blue" onclick="v434Go('${id}',${k})">Récupérer le niveau ${V434_R[k]}</button>`:k===L+1?`<div class="mf434"><b>Mérite de Prestige</b>${v434Barre(e)}<small>Il faut ${fmt(e)}\u00a0€ dépensés depuis le début</small></div>`:`<button class="ksbtn grey" disabled>D'abord le niveau ${V434_R[k-1]}</button>`; }
+      if(L){ const eq=st.eq.c===id&&v434Look(st,id)===k; ft.innerHTML=k<=L?(eq?`<button class="ksbtn grey" onclick="skinEquip('${id}')">Équipé · retirer</button>`:`<button class="ksbtn green" onclick="v434Use('${id}',${k})">Utiliser</button>`):v434Pret(id,k)?`<button class="ksbtn blue" onclick="v434Go('${id}',${k})">Récupérer le niveau ${V434_R[k]}</button>`:k===L+1?`<div class="mf434"><b>Mérite de Prestige</b>${v434Barre(e)}<small>Il faut ${fmt(e)}\u00a0€ dépensés depuis le début</small></div>`:`<button class="ksbtn grey" disabled>D'abord le niveau ${V434_R[k-1]}</button>`; }
       else if(k>1) ft.insertAdjacentHTML("afterbegin",`<small class="nf434">Niveau ${V434_R[k]} : ${v434P(e)} de Mérite (${fmt(e)}\u00a0€ dépensés)</small>`);
       if(ft.querySelector(".mf434,.nf434")){ ft.classList.add("f434"); const bd=ft.previousElementSibling; if(bd) bd.style.paddingBottom="150px"; } }catch(e){ console.error("v436",e); } return r; }; }
 /* un puzzle terminé montre la suite ; la fenêtre du puzzle de la Sphère montre le look porté */
