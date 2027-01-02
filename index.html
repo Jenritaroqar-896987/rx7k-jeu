@@ -3319,7 +3319,7 @@ let chatLines=[], chatSeen=0;
 /* les bots parlent de ce qui se passe VRAIMENT (montées de niveau, achats…) */
 const CHAT_REACT = {
   castle:[e=>`Château ${e.lvl} enfin 😎`,e=>`Ch${e.lvl} ✅ on avance`,e=>`et voilà Château ${e.lvl}, au suivant 💪`,e=>`ch ${e.lvl} débloqué, qui est à combien ?`],
-  buy:[e=>`j'ai pris ${e.txt} 💰`,e=>`${e.txt} à ${eur(e.price)}… je craque encore 😅`,e=>`${e.txt} vaut le coup ce soir`,e=>`acheté ${e.txt}, on va tout casser`],
+  buy:[e=>`j'ai pris ${v511Pk(e.txt)} 💰`,e=>`${v511Pk(e.txt)} à ${eur(e.price)}… je craque encore 😅`,e=>`je trouve que ${v511Pk(e.txt)} ${v511Pl(e.txt)} le coup`,e=>`acheté ${v511Pk(e.txt)}, on va tout casser`],
   join:[e=>`je viens de rejoindre ${e.txt} 🚩`,e=>`nouvelle alliance : ${e.txt}, let's go`],
   betray:[e=>`désolé ${e.from}, je pars chez ${e.txt}… 🤷`,e=>`${e.from} c'est fini pour moi, bonjour ${e.txt} 😈`],
   threat:[e=>`${e.txt} prépare-toi 😈`,e=>`quelqu'un a les coords de ${e.txt} ? 😏`,e=>`je pars en guerre, à plus`],
@@ -8387,7 +8387,7 @@ const WORLD_TALK=["qui lance un rally sur la Terreur ?","le pack du jour vaut le
 const ALLY_TALK=["qui peut m'aider sur ma construction ? 🙏","on fait une Terreur ce soir ?","pensez à cliquer sur Aider Tous","donnez à la tech combat svp","merci pour les cadeaux 🎁","quelqu'un a de l'accélérateur de recherche ?","on garde le bouclier pendant la nuit","bien joué à tous pour la puissance de l'alliance 💪","rapprochez-vous du territoire svp","attention, ennemis actifs vers le QG","je donne à la tech, faites pareil"];
 const REACT={
   castle:[e=>`Château ${e.lvl} enfin`,e=>`Ch${e.lvl} ✅ on avance`,e=>`et voilà Château ${e.lvl}, au suivant`,e=>`ch ${e.lvl} débloqué, qui est à combien ?`],
-  buy:[e=>`j'ai pris ${e.txt}`,e=>`${e.txt} à ${eur(e.price)}… je craque encore`,e=>`${e.txt} vaut le coup ce soir`],
+  buy:[e=>`j'ai pris ${v511Pk(e.txt)}`,e=>`${v511Pk(e.txt)} à ${eur(e.price)}… je craque encore`,e=>`je trouve que ${v511Pk(e.txt)} ${v511Pl(e.txt)} le coup`],
   join:[e=>`je viens de rejoindre ${e.txt} 🚩`,e=>`nouvelle alliance : ${e.txt}, let's go`],
   betray:[e=>`désolé ${e.from}, je pars chez ${e.txt}…`,e=>`${e.from} c'est fini pour moi, bonjour ${e.txt}`],
   threat:[e=>`${e.txt} prépare-toi`,e=>`quelqu'un a les coords de ${e.txt} ?`,e=>`je pars en guerre, à plus`],
@@ -8532,7 +8532,7 @@ function applyChatConsequence(o,intent,mood,action,ch){
   if(!same&&provoked&&rel<-30&&(action==="attaquer"||Math.random()<m.agg*0.6+m.ranc*0.3)){
     const r=botMaybeAttack(o,s,now(),true);
     if(r==="go") setTimeout(()=>botSays(o,ch==="pm"?"pm":"world",pick(["tu l'auras voulu","regarde ta carte 😈","j'arrive","marche lancée, à tout de suite"]),"enemy",o.id),1200);
-    else if(r==="shield") setTimeout(()=>botSays(o,ch==="pm"?"pm":"world",pick(["cache-toi derrière ton bouclier 😂","enlève ton bouclier si t'es un homme","dès que ton bouclier tombe, t'es mort"]),"enemy",o.id),1200);
+    else if(r==="shield") setTimeout(()=>botSays(o,ch==="pm"?"pm":"world",pick(["cache-toi derrière ton bouclier 😂","enlève ton bouclier, qu'on règle ça","dès que ton bouclier tombe, t'es mort"]),"enemy",o.id),1200);
   }
   // un membre de TON alliance insulté peut partir
   if(same&&intent==="insult"&&rel<-40&&Math.random()<1-m.loy){ setTimeout(()=>{ botSays(o,"ally",pick(["ok je me casse de cette alliance","bye, je reste pas avec des gens comme ça","adieu les nazes"]),"enemy"); leaveMyAlliance(o); },2000); }
@@ -9166,7 +9166,7 @@ async function scIdleRank(){
   const list=top.map((r,i)=>`#${i+1} ${bn(r.o)} ${r.o==="me"?"":tg(r.o)} (${short(r.p)})`).join(", ");
   const sc=newScene("world",`Classement actuel de puissance du royaume : ${list}.`,"rank");
   await runScene(sc,async sc=>{ const c={l:list,t1:bn(top[0].o),p1:short(top[0].p)};
-    await sc.say(asker,"Tu demandes qui est le plus puissant du royaume en ce moment.",{any:["c'est qui le plus fort du royaume là ?","qqn a le top 3 du royaume ?","qui est #1 en ce moment ?"]},c);
+    await sc.say(asker,"Tu demandes qui est le plus puissant du royaume en ce moment.",{any:["c'est qui le plus puissant du royaume en ce moment ?","quelqu'un connaît le top 3 du royaume en puissance ?","qui est n°1 du royaume en puissance en ce moment ?"]},c);
     await sc.say(ans,"Tu lui réponds avec le vrai top 3 du contexte.",{any:[c=>`top 3 : ${c.l}`,c=>`${c.t1} est #1 avec ${c.p1}, loin devant`]},c);
     const t1=top[0].o!=="me"&&botIsOn(top[0].o)?top[0].o:null;
     if(t1&&Math.random()<0.7) await sc.say(t1,"Tu es le #1 et tu as lu la conversation : une phrase.",{any:["et je compte bien rester le plus puissant","le premier qui me dépasse, je le félicite 😏"],whale:["Je suis n°1 en puissance et je compte le rester."]},c);
@@ -9571,7 +9571,7 @@ function bearMyRewards(H){
 function bearScene(k,H){
   const mt=myTag(); if(!mt||typeof newScene!=="function") return; const lead=leadOf(mt), m=onl(allyBots(mt)); const L=(lead&&botIsOn(lead))?lead:m[0]; if(!L) return;
   const go=fn=>{ if(DLG.busy){ setTimeout(()=>go(fn),8000); return; } runScene(newScene("ally",`Chasse à l'Ours de [${mt}] (30 min, rassemblements de 5 min, pas de pertes, 80 % d'archers conseillé). ${H.total?`Dégâts actuels de l'alliance : ${short(H.total)}.`:""} Record de l'alliance : ${short((allyOf(mt)||{}).bearBest||0)}.`,"bear"),fn); };
-  if(k==="pre") go(async sc=>{ await sc.say(L,"Tu rappelles que la Chasse à l'Ours commence dans 15 minutes et tu donnes la consigne de troupes.",{any:["ours dans 15 min ! préparez vos marches : 80 % archers, 10/10 le reste 🏹","chasse à l'ours à 21h, tout le monde co svp","ours bientôt, rapprochez-vous du piège et préparez vos préréglages"]},{},"friend");
+  if(k==="pre") go(async sc=>{ await sc.say(L,"Tu rappelles que la Chasse à l'Ours commence dans 15 minutes et tu donnes la consigne de troupes.",{any:["ours dans 15 min ! préparez vos marches : 80 % archers, 10/10 le reste 🏹",`chasse à l'ours à ${new Date(bearSlot(mt).start).getHours()} h, tout le monde connecté svp`,"ours bientôt, rapprochez-vous du piège et préparez vos préréglages"]},{},"friend");
     const a=m.find(x=>x!==L); if(a) await sc.say(a,"Tu confirmes que tu seras là.",{any:["présent ✅","je serai là","ok j'ai mis mes archers"]},{},"friend"); });
   if(k==="go") go(async sc=>{ await sc.say(L,`L'Ours est là : tu lances la chasse et tu demandes à tout le monde (y compris ${S.name}) de rejoindre les rallies.`,{any:[`l'ours est là 🐻 rally ouverts, ${S.name} lance-en un aussi`,"go go go, rejoignez le premier rally de la liste !","chasse lancée ! rejoignez tout, renvoyez vos marches dès qu'elles rentrent"]},{},"friend"); });
   if(k==="mid"&&H.total>0) go(async sc=>{ const r=Object.entries(H.dmg).sort((a,b)=>b[1]-a[1])[0]; const c={t:short(H.total),best:r?(r[0]==="me"?S.name:nick(WORLD.byId[r[0]])):"?"};
@@ -9965,7 +9965,7 @@ function vikWaveChat(V,n,out){
 function vikScene(k,V){
   const mt=V.tag; if(typeof newScene!=="function") return; const L0=leadOf(mt), m=onl(allyBots(mt)), L=(L0&&botIsOn(L0))?L0:m[0]; if(!L) return;
   const go=fn=>{ if(DLG.busy){ setTimeout(()=>go(fn),8000); return; } runScene(newScene("ally",`Vengeance des Vikings de [${mt}] : 20 vagues, difficulté ${V.diff}. Vagues 7/14/17 pour les connectés, 10/20 sur le QG. Il faut tuer 50 % des Vikings pour tenir. Les points viennent surtout des renforts chez les alliés. ${V.total?`Points actuels : ${short(V.total)}.`:""}`,"vik"),fn); };
-  if(k==="pre") go(async sc=>{ await sc.say(L,`Tu préviens : les Vikings arrivent dans 15 min (difficulté ${V.diff}) et tu donnes la stratégie.`,{any:[`vikings dans 15 min, difficulté ${V.diff} ! videz vos villes et renforcez les membres en ligne, infanterie devant 🪓`,`vikings à ${vikHourOf(mt)}h : 3 meilleurs héros au poste de garde, le reste en renfort chez les autres`,`vikings bientôt ! restez connectés pour les vagues 7, 14 et 17`]},{},"friend");
+  if(k==="pre") go(async sc=>{ await sc.say(L,`Tu préviens : les Vikings arrivent dans 15 min (difficulté ${V.diff}) et tu donnes la stratégie.`,{any:[`vikings dans 15 min, difficulté ${V.diff} ! videz vos villes et renforcez les membres en ligne, infanterie devant 🪓`,`vikings à ${vikHourOf(mt)} h : envoyez vos soldats en renfort chez les autres membres, c'est là qu'on fait les points`,`vikings bientôt ! restez connectés pour les vagues 7, 14 et 17`]},{},"friend");
     const a=m.find(x=>x!==L); if(a) await sc.say(a,"Tu confirmes et tu proposes de renforcer quelqu'un.",{any:[`je renforce ${S.name} 🛡️`,"présent, j'envoie mon infanterie","ok je vide ma ville"]},{},"friend"); });
   if(k==="go") go(async sc=>{ await sc.say(L,"Les Vikings sont lancés : tu motives l'alliance.",{any:["c'est parti, 20 vagues, on lâche rien ⚔️","vikings lancés ! restez co jusqu'à la vague 20",`difficulté ${V.diff}, on vise le record`]},{},"friend"); });
   if(k==="end") go(async sc=>{ const r=V.rank||[]; const c={t:short(V.total),b:r[0]?(r[0][0]==="me"?S.name:nick(WORLD.byId[r[0][0]])):"?"};
@@ -10277,8 +10277,8 @@ function napPoach(){ const N=napW(); const pairs=[]; for(const a of N.mem) for(c
 function napJudge(inc){ const N=napW(), V=napRep(inc.vtag), C=napRep(inc.tag), by=WORLD.byId[inc.by], vs=WORLD.byId[inc.vs];
   const what=inc.kind==="poach"?`a recruté ${vs?nick(vs):"un joueur"} de ${T_(inc.vtag)} en douce`:`a attaqué ${vs?nick(vs):"?"} et pillé ${short(inc.loot)} de ressources`;
   napScene(`Incident au NAP : ${by?nick(by):"un membre"} ${T_(inc.tag)} ${what}. Règle : ${NAP_SANC[N.sanc]}.`,async sc=>{
-    await napSay(sc,V,inc.kind==="poach"?[`${T_(inc.tag)} vous recrutez mes joueurs en mp ? c'est contre la charte`,`braconnage. on avait dit PAS DE VOL DE MEMBRES`]:[`c'est quoi ce délire ? ${by?nick(by):"un des vôtres"} vient de taper ${vs?nick(vs):"mon membre"} 😡`,`${T_(inc.tag)} explique-moi ça. pacte ou pas pacte ?`,`rapport sous les yeux. ${short(inc.loot)} pillés chez nous. j'attends une sanction`],"enemy","Un membre d'une alliance alliée vient de violer le pacte contre ton alliance. Tu es furieux.");
-    await napSay(sc,C,[`je savais pas, je vais lui parler`,`c'est un excité, il agit seul. on va régler ça`,`calme, c'est une erreur. on rembourse si faut`,`il dit que ton gars était hors territoire… bref on gère`],"neutral","Un de tes membres a violé le pacte. Tu essaies de calmer le jeu.");
+    await napSay(sc,V,inc.kind==="poach"?[`${T_(inc.tag)} vous recrutez mes joueurs en mp ? c'est contre la charte`,`braconnage. on avait dit PAS DE VOL DE MEMBRES`]:[`c'est quoi ce délire ? ${by?nick(by):"un des vôtres"} vient de taper ${vs?nick(vs):"mon membre"} 😡`,`${T_(inc.tag)} explique-moi ça. pacte ou pas pacte ?`,`rapport sous les yeux. ${short(inc.loot)} pillés chez nous. j'attends une sanction`],"enemy",inc.kind==="poach"?"Une alliance du pacte vient de recruter un de tes joueurs alors que c'est interdit. Tu es furieux.":"Un membre d'une alliance alliée vient de violer le pacte contre ton alliance. Tu es furieux.");
+    await napSay(sc,C,inc.kind==="poach"?[`je l'ai pas démarché, c'est lui qui est venu frapper à la porte`,`je savais pas que ça vous posait problème. si le Conseil le dit, ${vs?nick(vs):"il"} repart`,`il voulait changer d'air. mais la charte, c'est la charte : on suivra le verdict`]:[`je savais pas, je vais lui parler`,`c'est un excité, il agit seul. on va régler ça`,`calme, c'est une erreur. on rembourse si faut`,`il dit que ton gars était hors territoire… bref on gère`],"neutral",inc.kind==="poach"?"On te reproche d'avoir recruté un joueur d'une alliance du pacte. Tu t'expliques calmement.":"Un de tes membres a violé le pacte. Tu essaies de calmer le jeu.");
     if(napCouncil()&&inc.tag!==myTag()&&inc.vtag!==myTag()&&N.mem.includes(myTag())){ napAsk("verdict",{i:N.inc.indexOf(inc)},8); return; }
     if(napCouncil()&&inc.vtag===myTag()){ napAsk("verdict",{i:N.inc.indexOf(inc),victim:1},8); return; }
     napApply(inc,N.sanc); });
@@ -10290,7 +10290,7 @@ function napApply(inc,how){ const N=napW(); inc.done=true; const by=WORLD.byId[i
   else { N.strikes[inc.tag]=(N.strikes[inc.tag]||0)+1; napLog(`⚠️ Strike ${N.strikes[inc.tag]}/3 pour ${T_(inc.tag)}.`);
     if(inc.kind==="poach"&&vs){ const s=botSim(vs); s.ally=inc.vtag; vs.bot.ally=inc.vtag; vs.bot.allyName=allyOf(inc.vtag).name; napLog(`${nick(vs)} retourne chez ${T_(inc.vtag)}.`); }
     if(N.strikes[inc.tag]>=3) return napExclude(inc.tag,"3 strikes"); }
-  if(C&&C!=="me") setTimeout(()=>botSays(C,napCh(),pick([`ok. sanction acceptée. ça se reproduira pas`,`on assume. on passe à autre chose`,`compris. j'ai recadré mes gars`]),"neutral"),2000);
+  if(C&&C!=="me") setTimeout(()=>botSays(C,napCh(),pick(inc.kind==="poach"?[`ok, ${vs?nick(vs):"il"} repart chez vous. plus de recrutement entre nous`,`compris. on ne recrute plus chez ${T_(inc.vtag)}`]:[`ok. sanction acceptée. ça se reproduira pas`,`on assume. on passe à autre chose`,`compris. j'ai recadré mes gars`]),"neutral"),2000);
   save(); }
 function napExclude(tag,why){ const N=napW(); N.mem=N.mem.filter(t=>t!==tag); N.out.push(tag); for(const t of N.mem) setDiplo(t,tag,"war");
   napLog(`🚫 ${T_(tag)} est EXCLU du NAP (${why}). Guerre avec le reste du pacte.`); N.phase=N.mem.length>=3?"nap3":N.mem.length>=2?"nap2":"chaos";
@@ -13913,7 +13913,7 @@ function kvShields(K,T){ const list=allBots().concat(KVG?KVG.list:[]), byK={1:[]
   for(const o of list){ const s=botSim(o); if(s.state!=="actif") continue; byK[o.ghost?2:1].push(o); }
   for(const k of [1,2]){ const L=byK[k].sort((a,b)=>botPower(b)-botPower(a)); L.forEach((o,i)=>{ const s=botSim(o), small=i>L.length*0.45, p=small?(s.mind.prud>0.3?0.85:0.5):(s.mind.prud>0.7?0.25:0.04);
     if(Math.random()<p){ s.shield=Math.max(s.shield||0,T.open+12*3600e3); if(Math.random()<0.15) botJ(s,now(),"🛡️ Bouclier de 12 h pour le KvK"); } }); }
-  const lead=scLead((kvEdOf(K.ed).bat||{}).home?.[0]); if(lead) setTimeout(()=>{ try{ botSays(lead,"world",pick(["KvK dans quelques minutes : les petits, BOUCLIER 12 h 🛡️, les gros avec moi","boucliers pour tout le monde sous 25M, on ne nourrit pas l'ennemi 🛡️","rappel : ±3 niveaux de Centre sinon 0 point, ne tapez pas les petits"])); }catch(e){} },1500); }
+  const lead=scLead((kvEdOf(K.ed).bat||{}).home?.[0]); if(lead) setTimeout(()=>{ try{ botSays(lead,"world",pick(["KvK dans quelques minutes : les petits, BOUCLIER 12 h 🛡️, les gros avec moi","bouclier pour les petits comptes, on ne donne pas de points à l'ennemi 🛡️","rappel : ±3 niveaux de Château sinon 0 point, ne tapez pas les petits"])); }catch(e){} },1500); }
 /* ==== LES COMBATS DE VILLES (les deux royaumes, en temps réel) ==== */
 let KVF={t:0,me:0};
 function kvFightTick(){ const t=now(); if(!WORLD||!kvBOpen(t)) return; const K=kvAt(), E=kvEdOf(K.ed), Bt=E.bat; if(!Bt||!KVG) return;
@@ -14164,7 +14164,7 @@ function kvChatTick(){ if(!WORLD) return; const t=now(), K=kvAt(t); if(!(K.phase
     if(Math.random()<0.5){ if(lead) kvSayHome(kvFill(pick([`jour ${d+1} : ${kfmt(sc.h)} contre ${kfmt(sc.f)}, devant #{N} 😎`,...KVT.home]))); else kvSayFoe(pick([`jour ${d+1} : ${kfmt(sc.f)} pour nous, ${kfmt(sc.h)} pour #1 😂`,...KVT.foe])); kvHate(2); }
     else if(Math.random()<0.5){ const w=foe.list.filter(g=>g.whale)[0]; if(w) kvSayHome(pick([`leur baleine ${w.name} a fait ${kfmt(kvGhostDay(w,foe.F,K.ed,d))} aujourd'hui 😳`,`${w.name} c'est leur seul joueur, sans lui ils sont rien`]),"world"); }
     else { if(h<40&&Math.random()<0.5){ kvSayFoe(kvFill(pick(KVT.peace))); kvHate(-3); } else { kvSayFoe(pick(KVT.foe)); setTimeout(()=>{ try{ kvSayHome(kvFill(pick(KVT.home))); }catch(e){} },3000); kvHate(3); } } }
-  else if(K.phase==="mm"){ kvSayFoe(pick([`#1 contre #${foe.num}, on a hâte 😈`,"on a vu votre classement 😂","votre royaume est plus faible que l'an dernier"])); kvHate(1); }
+  else if(K.phase==="mm"){ kvSayFoe(pick([`#1 contre #${foe.num}, on a hâte 😈`,"on a vu votre classement 😂","votre royaume fait moins peur qu'on nous l'avait dit"])); kvHate(1); }
   else { const B=E.bat; if(B&&B.peace&&Math.random()<0.3) kvSayFoe(pick(["accord respecté, on tape que le Château 🤝","combat propre, respect #1"])); else if(Math.random()<0.5){ kvSayFoe(pick(KVT.foe)); kvHate(B&&B.peace?0.12:0.3); } else kvSayHome(kvFill(pick(KVT.home))); } }
 /* TON message dans le chat inter-royaumes : chambrer fait monter la haine, la paix la fait descendre */
 const _chatSendKV=chatSend; chatSend=async function(){ if(chatTab!=="kvk") return _chatSendKV(); const inp=$("#chatIn"); if(!inp) return; const txt=inp.value.trim(); if(!txt) return; inp.value="";
@@ -14258,7 +14258,7 @@ function kvPlanTick(){ const t=now(), K=kvAt(t); if(K.phase!=="prep"&&K.phase!==
   const T=kvBT(K); if(!((K.phase==="prep"&&t>K.battle-8*3600e3)||(K.phase==="battle"&&t<T.open+10*60e3))) return;
   const L=kvHomeLead(); if(!L) return; E.plan=1; const foe=kvFoe(K.ed), sc=kvScore(K.ed), ahead=sc.h>=sc.f;
   const tags=scBigTags().filter(g=>kvKingdomOf(g)===1).sort((a,b)=>allyPowerC(b)-allyPowerC(a)).slice(0,6);
-  const job=["le Château (garnison + rallies)","les tourelles 1 et 2","les tourelles 3 et 4","les renforts du Château","les villes ennemies (±3 niveaux de Centre)","les villes ennemies (±3 niveaux de Centre)"];
+  const job=["le Château (garnison + rallies)","les tourelles 1 et 2","les tourelles 3 et 4","les renforts du Château","les villes ennemies (±3 niveaux de Château)","les villes ennemies (±3 niveaux de Château)"];
   const lines=tags.map((g,i)=>`• [${g}]${g===myTag()?" (toi)":""} : ${job[i]}`).join("\n");
   const sm=allBots().map(o=>botPower(o)).sort((a,b)=>a-b), cut=sm[Math.floor(sm.length*0.45)]||0, h=kvHate();
   const txt=`📌 PLAN DU KvK contre #${foe.num}\n\n${ahead?`On mène la préparation (${kfmt(sc.h)} contre ${kfmt(sc.f)}) : si ça tient, ON ATTAQUE leur Château.`:`On est derrière en préparation (${kfmt(sc.h)} contre ${kfmt(sc.f)}) : il faudra peut-être DÉFENDRE notre Château.`}\n\n⏰ Téléportation inter-royaumes : ${kcHm(T.open)}\n🏰 Château du Roi : ${kcHm(T.cs)} → ${kcHm(T.ce)}\n\n${lines}\n\n🛡️ Tout le monde participe. Bouclier UNIQUEMENT si vous ne jouez pas le KvK ou si vous vous faites taper en masse (sous bouclier : pas de rally ni de garnison, seulement renforcer un allié).\n🤝 Quelqu'un se fait attaquer ? Envoyez-lui des renforts.\n💊 Gardez vos soins et vos accélérateurs pour le Château.\n${h<35?"🤝 On propose l'accord « Château et tourelles seulement » : pas de chambrage d'ici là.":"😤 Pas de pitié : ils ont trop parlé."}\n\n— ${botLabel(L.o)}, R5 [${L.tag}]`;
@@ -14424,7 +14424,7 @@ kvShields=function(K,T){ const list=allBots().concat(KVG?KVG.list:[]), byK={1:[]
     const p=!play?0.75:tiny?(s.mind.prud>0.6?0.3:0.06):(s.mind.prud>0.85?0.03:0);
     if(play&&(s.shield||0)>T.open&&Math.random()>p) s.shield=0;                 // ceux qui jouent laissent tomber leur bouclier (sinon : ni rally ni garnison)
     if(Math.random()<p){ s.shield=Math.max(s.shield||0,T.open+12*3600e3); if(Math.random()<0.15) botJ(s,now(),play?"🛡️ Bouclier : trop petit pour le KvK":"🛡️ Bouclier de 12 h : ne jouera pas le KvK"); } }); }
-  const lead=scLead((kvEdOf(K.ed).bat||{}).home?.[0]); if(lead) setTimeout(()=>{ try{ botSays(lead,"world",pick(["KvK dans quelques minutes : tout le monde participe 💪 bouclier seulement si vous ne jouez pas","rappel : ±3 niveaux de Centre sinon 0 point. bouclier = pas de rally ni de garnison !","si vous vous faites taper en masse, bouclier et renforcez vos alliés. sinon, tout le monde au combat"])); }catch(e){} },1500); };
+  const lead=scLead((kvEdOf(K.ed).bat||{}).home?.[0]); if(lead) setTimeout(()=>{ try{ botSays(lead,"world",pick(["KvK dans quelques minutes : tout le monde participe 💪 bouclier seulement si vous ne jouez pas","rappel : ±3 niveaux de Château sinon 0 point. bouclier = pas de rally ni de garnison !","si vous vous faites taper en masse, bouclier et renforcez vos alliés. sinon, tout le monde au combat"])); }catch(e){} },1500); };
 // pendant : celui qui se fait taper EN MASSE (3 coups en 45 min) peut se mettre sous bouclier (selon son caractère)
 function kvMassShield(tg,T){ if(typeof kvBOpen!=="function"||!kvBOpen(T)) return; const s=botSim(tg); s.kvHits=(s.kvHits||[]).filter(x=>T-x<45*60e3); s.kvHits.push(T); if((s.shield||0)>T) return; const n=s.kvHits.length;
   if(n>=3&&Math.random()<0.25+s.mind.prud*0.6) botShieldUp(tg,s,T,"(attaqué en masse pendant le KvK)"); }
@@ -17205,7 +17205,7 @@ const VX_LIFE={
        ()=>`${vxR(["quelqu'un regarde le match ce soir ?","il pleut ici, parfait pour jouer","qui joue au boulot ? 👀","weekend enfin"])}`],
   pack:[()=>`${vxR(["le pack du jour","l'offre de la semaine","le pack mythique","la carte mensuelle"])} ${vxR(["vaut le coup ?","c'est rentable ?","trop cher pour ce que c'est","franchement ça passe"])}`,
         ()=>`${vxR(["la carte mensuelle","les quotidiennes à 0,99","le pass"])} ${vxR(["c'est le meilleur rapport","rentabilisé en 3 jours","indispensable pour un petit budget"])}`],
-  banter:[o=>`${vxR(["qui est chaud ce soir ?","on est combien en ligne là ?","ça bouge pas beaucoup ce soir","calme ce soir le royaume","quelqu'un pour discuter ?"])}`,
+  banter:[o=>`${vxR(["il y a du monde en ligne là ?","on est combien en ligne là ?",`ça bouge pas beaucoup dans le royaume ${v511Mt()}`,`le royaume est calme ${v511Mt()}`,"quelqu'un pour discuter ?"])}`,
           o=>`${vxR(["café","thé","pizza","kebab"])} + ${vxR(["Kingshot","le jeu","l'Ours","la récolte"])}, ${vxR(["la vie est belle","rien de mieux","parfait","la base"])} ${vxR(["😎","☕","🍕",""])}`],
 };
 const VX_GREET=["salut","bonjour","hello","coucou","bonsoir"];   // v5.10 : « wesh le royaume » devenait « Le royaume » une fois nettoyé
@@ -17217,14 +17217,13 @@ function vxWorldTopic(on){ const t=now(), h=parisH(t), mt=myTag(), D=vxDays(); V
   const free=on.filter(o=>t-(VX.last[o.id]||0)>30*60e3); if(free.length<2) return; const sp=vxPick(free,vxTalk); if(!sp) return; VX.last[sp.id]=t; const s=botSim(sp), other=()=>on.filter(o=>o!==sp)[Math.floor(Math.random()*(on.length-1))];
   const W=[["greet",h>=6&&h<23?10:2],["night",h>=22||h<2?9:0],["qa",11],["event",9],["rank",6],["recruit",D<45?6:3],["luck",6],["fail",4],["irl",6],["pack",4],["banter",5],["kvk",kvAt().phase!=="wait"||(kvAt().mm-t)<4*864e5?8:(kvAt().mm-t)<20*864e5?1:0],["anas",typeof fmAnasW==="function"?fmAnasW():3],["allies",typeof fmAlliesW==="function"?fmAlliesW():0],["unite",D>=(typeof KV_FIRST!=="undefined"?KV_FIRST-25:35)&&D<(typeof KV_FIRST!=="undefined"?KV_FIRST:60)?4:0]];
   let tot=W.reduce((a,x)=>a+x[1],0), r=Math.random()*tot, k=W[0][0]; for(const [n,w] of W){ r-=w; if(r<=0){ k=n; break; } }
-  if(k==="greet"){ vxSay(sp,"world",`${vxR(VX_GREET)}${vxR([""," tout le monde"," le royaume"," tlm"," les gens"," la compagnie"])}${vxMay(0.4,vxR([" ça va ?"," quoi de neuf ?"," bonne soirée"," ça farm ?"]))}`);
-    if(Math.random()<0.45){ const b=other(); if(b) vxSay(b,"world",`${vxR(["slt","yo","re","bonsoir","hello","salut"])} ${vxN(sp)}${vxMay(0.3," 👋")}`,8000+Math.random()*15000); } return; }
+  if(k==="greet"){ const g=`${vxR(VX_GREET)}${vxR([" tout le monde"," le royaume"," les gens"," la compagnie"])}${vxMay(0.3,vxR([", ça va ?",", quoi de neuf ?"]))}`; if(v511Vu(g)) return; vxSay(sp,"world",g);   // v5.10 : « salut X » n'arrive plus tout seul quand le bonjour de X a été effacé
+    if(/\?$/.test(g)||Math.random()<0.45){ const b=other(); if(b) v511Rep(b,`${vxR(["salut","bonjour","hello"])} ${vxN(sp)}${/ça va/.test(g)?vxR([", ça va et toi ?",", ça va bien"]):/neuf/.test(g)?vxR([", rien de spécial pour l'instant",", on avance tranquillement"]):vxMay(0.3," 👋")}`,8000+Math.random()*15000,sp,t); } return; }
   if(k==="night"){ vxSay(sp,"world",`${vxR(["bonne nuit","au dodo","je vais me coucher","bonne nuit les gens","je file dormir"])}${vxMay(0.5,vxR([", bouclier mis",", récolteurs dehors",", demain boulot",", à demain"]))}`);
-    if(Math.random()<0.35){ const b=other(); if(b) vxSay(b,"world",`${vxR(["bonne nuit","bn","dors bien","à dmn"])} ${vxN(sp)}`,6000+Math.random()*12000); } return; }
+    if(Math.random()<0.35){ const b=other(); if(b) v511Rep(b,`${vxR(["bonne nuit","dors bien","à demain"])} ${vxN(sp)}`,6000+Math.random()*12000,sp,t); } return; }
   if(k==="qa"){ const qi=Math.floor(Math.random()*VX_QA.length); if(!vxCool("qa"+qi,720)) return; const QA=VX_QA[qi], nb=on.filter(o=>botSim(o).bld.castle<=20), vet=on.filter(o=>botSim(o).bld.castle>=22);
-    const asker=nb.length?vxR(nb):sp, ans=vet.filter(o=>o!==asker&&(botSim(o).mind.skill||0)>=0.66); vxSay(asker,"world",vxR(QA.q));
-    if(ans.length&&Math.random()<0.85){ const b=vxPick(ans,vxTalk); let a=""; try{ a=QA.a(b); }catch(e){} if(a) vxSay(b,"world",`${vxMay(0.4,"@"+vxN(asker)+" ")}${a}`,12000+Math.random()*25000);
-      if(Math.random()<0.4) vxSay(asker,"world",vxR(["merci !","ok merci","ah d'accord","top merci","merci du conseil","noté 👍"]),40000+Math.random()*20000); } return; }
+    const asker=nb.length?vxR(nb):sp, ans=vet.filter(o=>o!==asker&&(botSim(o).mind.skill||0)>=0.66); const qs=QA.q.filter(x=>!v511Vu(x)); if(!qs.length||!ans.length) return; const b=vxPick(ans,vxTalk); let a=""; try{ a=QA.a(b); }catch(e){} if(!a||v511Dit(a)) return;   // v5.10 : jamais une question sans réponse, jamais une réponse sans question
+    vxSay(asker,"world",vxR(qs)); v511Rep(b,`${vxMay(0.4,"@"+vxN(asker)+" ")}${a}`,12000+Math.random()*25000,asker,t); if(Math.random()<0.4) v511Rep(asker,vxR(["merci !","ok merci","ah d'accord, merci","top, merci","merci du conseil"]),42000+Math.random()*20000,b,t); return; }
   if(k==="event"){ const L=vxLiveEv(), N=vxNextEv(6);
     if(L.length&&Math.random()<0.5){ const e=vxR(L); if(!vxCool("evL"+e.n,120)) return; vxSay(sp,"world",`${e.n} ${vxR(t-e.a<3600e3?["vient de commencer, foncez","c'est maintenant","a commencé"]:["en cours, foncez","toujours en cours","se termine dans "+vxDur(e.b-t)])}${vxMay(0.4,vxR([" 🔥"," ⚔️"," !"]))}`); return; }
     if(N.length){ const e=vxR(N); if(!vxCool("evN"+e.n,120)) return; vxSay(sp,"world",`${e.n} ${vxR(["dans","commence dans","c'est dans"])} ${vxDur(e.a-t)}${vxMay(0.5,vxR([", soyez prêts",", n'oubliez pas",...(/Guerre|Bataille|KvK|Royaume contre/i.test(e.n)?[", rentrez vos troupes"]:/Salle|Gouverneur|Mobilisation|Officier/i.test(e.n)?[", gardez vos accélérateurs"]:[])]))}`); } return; }
@@ -17235,9 +17234,9 @@ function vxWorldTopic(on){ const t=now(), h=parisH(t), mt=myTag(), D=vxDays(); V
     const a=top[0]; if(a&&vxCool("rk"+a.o.id,90)) vxSay(sp,"world",`${botLabel(a.o)} ${vxR(["est toujours le plus puissant du royaume","reste n°1 du royaume en puissance","est toujours en haut du classement de puissance"])}${vxMay(0.5," ("+short(a.p)+")")}`); return; }
   if(k==="recruit"){ const tags=Object.keys(allyW()).filter(tg=>allyOf(tg)&&allyBots(tg).length<allyMax(allyOf(tg))-2&&tg!==mt); if(!tags.length) return; const tg=vxR(tags); if(!vxCool("rec"+tg,180)) return; const A=allyOf(tg), rk=Object.keys(allyW()).sort((x,y)=>allyPower(y)-allyPower(x)).indexOf(tg)+1;
     const rec=onl(allyBots(tg)).filter(o=>(A.leader===o.id)||botSim(o).r4)[0]||onl(allyBots(tg))[0]; if(!rec) return;
-    vxSay(rec,"world",`[${tg}] ${A.name} ${vxR(["recrute","cherche des membres actifs","ouvre ses portes","recherche du monde"])} : ${vxR(["Ch "+(15+Math.floor(Math.random()*8))+"+","actifs","francophones","tous niveaux"])}, ${vxR(["Ours tous les soirs à "+bearHourOf(tg)+"h","aides rapides","n°"+rk+" en puissance","bonne ambiance","on prépare le KvK"])}${vxMay(0.5,", écrivez-moi")}`); return; }
+    vxSay(rec,"world",`[${tg}] ${A.name} ${vxR(["recrute","cherche des membres actifs","ouvre ses portes","recherche du monde"])} : ${vxR(["Ch "+(15+Math.floor(Math.random()*8))+"+","actifs","francophones","tous niveaux"])}, ${vxR(["Ours à "+bearHourOf(tg)+" h","aides rapides","n°"+rk+" en puissance","bonne ambiance","on prépare le KvK"])}${vxMay(0.5,", écrivez-moi")}`); return; }
   if(k==="fail"||k==="luck") return;   /* v2.81-2.82 : plus de fausses confessions (« j'ai oublié de rappeler ma garnison… ») qui ne sont jamais arrivées */
-  if(k==="luck"||k==="fail"||k==="irl"||k==="pack"||k==="banter"){ if(!vxCool("life:"+k,35)) return; const f=vxR(VX_LIFE[k]); const wk=k==="fail"?free.filter(o=>(botSim(o).mind.skill||0.6)<0.62):[]; const spk=wk.length?vxR(wk):sp; vxSay(spk,"world",f(sp));
+  if(k==="luck"||k==="fail"||k==="irl"||k==="pack"||k==="banter"){ if(!vxCool("life:"+k,35)) return; const f=vxR(VX_LIFE[k]); const wk=k==="fail"?free.filter(o=>(botSim(o).mind.skill||0.6)<0.62):[]; const spk=wk.length?vxR(wk):sp, tq=f(sp), b2=other(), a2=/\?/.test(tq)&&b2&&b2!==spk?v511RepQ(tq,b2):""; if(/\?/.test(tq)&&(!a2||v511Vu(tq))) return; vxSay(spk,"world",tq); if(a2) v511Rep(b2,a2,9000+Math.random()*15000,spk,t); return;
     if(k==="pack"&&Math.random()<0.3){ const b=other(); if(b) vxSay(b,"world",vxR(k==="luck"?["pareil 😭","la chance tourne","gg !","veinard"]:k==="fail"?["aïe","rip","on est tous passés par là","ça arrive aux meilleurs"]:k==="pack"?["la carte mensuelle oui, le reste bof","attends l'offre de la semaine","ça dépend de ton budget"]:["pareil","grave","ah bon ?","mdr"]),9000+Math.random()*15000); } return; }
   if(k==="kvk"){ if(!vxCool("kvk",25)) return; const K=kvAt(); vxSay(sp,"world",K.phase==="battle"?vxR(["tout le monde sur le Château !","rentrez vos récolteurs, ils arrivent","gardez des troupes pour la défense","on lâche rien"]):K.phase==="prep"?vxR([`jour ${K.day+1} de prépa, ${["construction","héros","familiers","troupes","tout"][Math.max(0,Math.min(4,K.day))]} aujourd'hui`,"gardez les promotions pour le jour 4","on doit gagner la prépa, poussez","n'utilisez pas tout le jour 1"]):vxR(["vous pensez qu'on tombe contre qui au KvK ?","faut se préparer pour le KvK","on économise les accélérateurs pour le KvK","le KvK approche, soignez vos troupes"])); return; }
   if(k==="allies"){ if(typeof fmAlliesTalk==="function") fmAlliesTalk(sp); return; }
@@ -23117,10 +23116,12 @@ const _tryRecruitSP=tryRecruit; tryRecruit=function(o){ if(spIs(o)){ return; }  
 if(typeof ajPending==="function"){ const _ajP=ajPending; ajPending=function(o){ return spIs(o)?false:_ajP.apply(this,arguments); }; }
 
 /* ---- P6 : peu de mots ---- */
+/* v5.10 : on coupe à la fin d'une phrase, sinon à une virgule, sinon entre deux mots ; jamais au milieu d'un mot */
+function spCoupe(x,n){ x=String(x).trim(); if(x.length>n){ let y=x.slice(0,n), i=Math.max(y.lastIndexOf(". "),y.lastIndexOf("! "),y.lastIndexOf("? "),y.lastIndexOf("… ")); if(i<n*.35) i=y.lastIndexOf(",")-1; if(i<n*.35) i=y.lastIndexOf(" ")-1; x=y.slice(0,i+1).replace(/\s+(?:de|du|des|la|le|les|un|une|que|qui|et|à|a|au|en|pour|par|mon|ton|son|donc|surtout)$/i,"").trim(); } return /[.!?…]$/.test(x)?x:x+"."; }
 const SP_PM=["Salut.","👍","Bonne chance.","On verra sur le terrain.","Respect.","Pas maintenant.","Ok.","Chacun son chemin.","Bien joué.","gg."];
-const _botSaysSP=botSays; botSays=function(o,ch,txt,mood,peer){ if(spIs(o)){ const ai=typeof BR_AIMARK!=="undefined"&&BR_AIMARK;   // v2.66 : les phrases écrites par Claude ne sont plus coupées
+const _botSaysSP=botSays; botSays=function(o,ch,txt,mood,peer){ if(spIs(o)){ const ai=typeof BR_AIMARK!=="undefined"&&(BR_AIMARK||(typeof BR_LONG!=="undefined"&&BR_LONG.has(String(txt||"").trim())));   // v2.66 : les phrases écrites par Claude ne sont plus coupées (v5.10 : ses RÉPONSES non plus, « parce que tu es mon riva. »)
     if(!ai&&ch==="world"&&Math.random()<0.85) return; if(!ai&&ch==="ally"&&Math.random()<0.6) return;
-    if(typeof txt==="string"&&txt.length>(ai?260:60)) txt=ai?txt.slice(0,260):txt.split(/[.!?]/)[0].slice(0,60)+"."; txt=String(txt).replace(/😂|🤣|😜|😎|🤡|💀/g,""); }
+    if(typeof txt==="string"&&txt.length>(ai?260:60)) txt=spCoupe(ai?txt:txt.split(/[.!?]/)[0],ai?260:120); txt=String(txt).replace(/😂|🤣|😜|😎|🤡|💀/g,""); }
   return _botSaysSP.apply(this,arguments); };
 const _botAnswerSP=botAnswer; botAnswer=async function(o,ch,txt){ if(spIs(o)&&!(typeof brMode==="function"&&brMode())){ const t=String(txt||"").toLowerCase();
     let a=/alliance|rejoin|venir|recrut/.test(t)?"Non. Chacun son alliance.":/merci/.test(t)?"👍":/bonjour|salut|slt|yo|coucou/.test(t)?"Salut.":/gg|bien jou/.test(t)?"gg.":/paix|pacte|trêve/.test(t)?"Je n'attaque pas sans raison.":pick(SP_PM);
@@ -26759,20 +26760,20 @@ function v252Rank(){ const L=[...allBots().map(o=>({id:o.id,p:botPower(o)})),{id
 function v252Track(){ if(typeof BOOTED==="undefined"||!BOOTED||!WORLD) return; const t=now(), W=worldState(), P=W.v252=W.v252||{base:S.power,last:S.power,lt:t,done:0,rising:0};
   if(S.power>P.last*1.002){ if(!P.rising){ P.rising=1; P.base=P.last; } P.last=S.power; P.lt=t; return; }
   if(P.rising&&t-P.lt>=3*60e3){ P.rising=0; const gain=P.last-P.base, base=P.base; if(gain>=Math.max(1e6,base*0.03)&&t-(P.done||0)>2*3600e3){ P.done=t; v252Scene(base,P.last,gain); } }
-  if(!P.rising){ P.base=S.power; P.last=S.power; } }
+  if(!P.rising){ P.base=S.power; P.last=S.power; if(typeof v511Photo==="function") P.sn=v511Photo(); } }   // v5.10 : la photo d'avant, pour dire COMMENT il a monté
 function v252Scene(before,after,gain){ if(typeof brMode!=="function"||!brMode()) return; const mt=myTag(), R=v252Rank(), sp=WORLD.byId.b11, spP=sp?botPower(sp):0;
   const rivals=Object.keys(allyW()).filter(g=>g!==mt&&allyOf(g)).sort((a,b)=>allyPowerC(b)-allyPowerC(a)).slice(0,3);
   const pool=[]; const add=(k,o,chan,role)=>{ if(o&&!pool.some(x=>x.o===o)) pool.push({k,o,chan,role}); };
-  const L1=allyOf(rivals[0])&&WORLD.byId[allyOf(rivals[0]).leader]; if(L1&&L1.bot&&botIsOn(L1)) add("A",L1,"monde",`chef de [${rivals[0]}] (alliance rivale n°2 du royaume)`);
+  const L1=allyOf(rivals[0])&&WORLD.byId[allyOf(rivals[0]).leader]; if(L1&&L1.bot&&botIsOn(L1)) add("A",L1,"monde",`chef de [${rivals[0]}] (alliance rivale)`);
   for(const o of onl(allBots().filter(x=>{ const g=botSim(x).ally; return g&&g!==mt&&g!=="WAR"; })).sort(()=>Math.random()-.5).slice(0,2)) add(pool.length?"B"+pool.length:"A",o,"monde",`membre de [${botSim(o).ally}], spectateur`);
   for(const o of onl(allyBots(mt)).sort(()=>Math.random()-.5).slice(0,2)) add("V"+pool.length,o,"alliance",`membre de ton alliance [${mt}] (fier de son chef)`);
   if(sp&&botIsOn(sp)&&Math.random()<0.6) add("S",sp,"monde","Spartan : la plus grosse baleine du royaume, froid, respectueux, une phrase très courte (2 à 6 mots), sans émoji");
   if(pool.length<3) return;
   const desc=pool.map(x=>`${x.k} = ${nick(x.o)} (${x.role}, ${S.name} est maintenant ${v390Force(x.o)}, canal « ${x.chan} »)`).join(" ; ");
   const sys=`Tu écris une courte scène de chat dans un jeu de stratégie français (comme Kingshot). Français correct et naturel, phrases courtes de joueurs, quelques émojis possibles (sauf Spartan). Pas de méchanceté gratuite, de la surprise, du respect, de la rivalité, de l'humour.
-Ce qui vient de se passer : ${S.name} (chef de [${mt}]) vient de faire exploser sa puissance${(typeof hogAt==="function"&&hogAt().live)?" pendant la Salle des Gouverneurs":" en quelques minutes (AUCUN évènement en cours : ne parle PAS de la Salle des Gouverneurs ni d'un autre évènement)"} : ${gain/before>.2?"un bond énorme, du jamais vu":gain/before>.08?"un très gros bond":"un joli bond"}. Il est maintenant n°${R.me} des joueurs du royaume${R.first&&R.first.id!=="me"?`, derrière ${R.first.id==="b11"?"Spartan":nick(WORLD.byId[R.first.id])}${R.first.p<after*1.08?" (tout près)":""}`:" : il vient de prendre la première place !"}.${R.first&&R.first.id==="me"&&sp?` Spartan est ${spP>after*.92?"juste derrière":"distancé"}.`:""} ${(typeof hogAt==="function"&&hogAt().live)?"Les baleines ont déjà fait énormément de points aujourd'hui.":""}
+Ce qui vient de se passer : ${S.name} (chef de [${mt}]) vient de faire un bond en PUISSANCE${(typeof hogAt==="function"&&hogAt().live)?" pendant la Salle des Gouverneurs":" en quelques minutes (AUCUN évènement en cours : ne parle PAS de la Salle des Gouverneurs ni d'un autre évènement)"} : ${gain/before>.2?"un bond énorme, du jamais vu":gain/before>.08?"un très gros bond":"un joli bond"}.${(()=>{ const w=typeof v511Pourquoi==="function"?v511Pourquoi((worldState().v252||{}).sn):""; return w?` COMMENT : ${w}.`:""; })()} Au classement de PUISSANCE du royaume, il est maintenant n°${R.me}${R.first&&R.first.id!=="me"?`, derrière ${R.first.id==="b11"?"Spartan":nick(WORLD.byId[R.first.id])}${R.first.p<after*1.08?" (tout près)":""}`:" : il vient de prendre la première place !"}.${R.first&&R.first.id==="me"&&sp?` Spartan est ${spP>after*.92?"juste derrière":"distancé"}.`:""} ${(typeof hogAt==="function"&&hogAt().live)?"Les baleines ont déjà fait énormément de points aujourd'hui.":""}
 Personnages : ${desc}.
-Réponds avec UN SEUL objet JSON : {"lignes":[{"qui":"A","texte":"..."},...]} — 4 à 7 lignes, chacun parle dans son canal, les spectateurs d'abord.`;
+Réponds avec UN SEUL objet JSON : {"lignes":[{"qui":"A","texte":"..."},...]} — 4 à 6 lignes, chacun parle dans son canal, les spectateurs d'abord. Chaque message dit clairement de quoi il parle : la puissance de ${S.name}, ou ce qui l'a fait monter. Le canal « alliance » est une AUTRE conversation : ces membres parlent à ${S.name} ou entre eux, sans répondre aux messages du monde.`;
   brQueue(()=>brCall(brMode(),sys,"Écris la scène.",500)).then(t=>{ const j=brJSON(t), Ls=Array.isArray(j.lignes)?j.lignes.slice(0,7):[]; let d=4000;
     for(const l of Ls){ const x=pool.find(p=>p.k===String(l.qui||"").toUpperCase()); const tx=String(l.texte||"").trim(); if(!x||!tx||tx.length>260) continue; d+=6000+Math.random()*12000;
       setTimeout(()=>{ try{ BR_ANS[x.o.id]=now(); BR_AIMARK=true; try{ botSays(x.o,x.chan==="alliance"?"ally":"world",tx,"neutral"); } finally{ BR_AIMARK=false; } try{ if(typeof chatOpen!=="undefined"&&chatOpen) renderChat(); }catch(e){} }catch(e){} },d); } }).catch(()=>{}); }
@@ -27519,7 +27520,7 @@ const V282_RULES=[
     `${m[2]} de butin chez ${m[1]}, bonne soirée`,`fallait mettre un bouclier ${m[1]}, je prends ${m[2]} 🤷`,`${m[1]} rien de perso, t'avais ${m[2]} de ressources sans bouclier`])},
   {k:"rate",re:/^⚔️ Attaque (.+?) : défaite/,ch:"world",say:m=>v282R([`j'ai attaqué ${m[1]}, il était plus costaud que prévu 😅`,`bon… ${m[1]} m'a repoussé`,`je retente pas ${m[1]} de sitôt, ses murs tiennent`,`gg ${m[1]}, belle défense`])},
   {k:"pillesubi",re:/^🔥 Pillé par (.+?) : −(?!0 )([\d,\.]+\s*[KMB]?) ressources/,ch:"world",say:m=>v282R([
-    `${m[1]} tu m'as pris ${m[2]} de ressources, je m'en souviendrai`,`${m[1]} est passé chez moi : −${m[2]} 😤`,`${m[1]}, ${m[2]} chez moi… vraiment ?`,`−${m[2]} de ressources à cause de ${m[1]}. J'aurais dû mettre un bouclier`,
+    `${m[1]} tu m'as pris ${m[2]} de ressources, je m'en souviendrai`,`${m[1]} est passé chez moi : −${m[2]} 😤`,`${m[1]}, tu m'as pris ${m[2]} de ressources… sérieusement ?`,`−${m[2]} de ressources à cause de ${m[1]}. J'aurais dû mettre un bouclier`,
     `je m'absente 5 minutes et ${m[1]} me prend ${m[2]}`])},
   {k:"repousse",re:/^🛡️ Repousse (.+?) \(/,ch:"world",say:m=>v282R([`${m[1]} a attaqué ma ville, il croyait que ce serait facile 😎`,`j'ai tenu contre ${m[1]} 💪`,`merci d'être passé ${m[1]}, mes murs vont bien`,`${m[1]} s'est cassé les dents sur ma ville`])},
   {k:"chateau",re:/^🏰 Château niveau (\S+)/,ch:"auto",say:m=>v282R([`je passe Château ${m[1]} ✅`,`enfin Château ${m[1]} !`,`Château ${m[1]} terminé, je continue`,`Château ${m[1]}, ça a pris du temps`,`Château ${m[1]} 🎉 et vous, vous en êtes où ?`,`Château ${m[1]} fini, je prépare le suivant`])},
@@ -33183,43 +33184,44 @@ function v432Say(o,ch,txt,ai,mood){ if(!o||!txt||(typeof botIsOn==="function"&&!
   try{ botSays(o,ch,txt,mood||"neutral"); }catch(e){ console.error(e); } finally{ V432.on--; if(ai) BR_AIMARK=p; if(a) BR_ANS[o.id]=a; else delete BR_ANS[o.id]; } if(typeof chatOpen!=="undefined"&&chatOpen) try{ renderChat(); }catch(e){} }
 
 /* phrases du jeu (quand Claude n'est pas disponible) — {A}{a} l'assaillant, {D}{d} le défenseur ; jamais la même en 36 h */
+/* v5.10 : relues une par une (Anas, 2/1 : « des fois ça veut rien dire »). Plus d'images sans sujet (« des vagues sur un rocher », « Bam. Bam. »), plus de « ce soir » ou « personne ne dort » à 14 h : chaque phrase dit de qui ou de quoi elle parle. */
 const V432_T={
- x:["{a} vient de se casser les dents {au} 😬","REPOUSSÉ !! {D} tient {le} 😱","Oh non… l'assaut de {a} s'est écrasé sur un mur","{D} n'a pas bougé d'un centimètre, c'est quoi cette garnison","L'assaut de {A} vient d'exploser en plein vol 💥","Pause, faut que je respire. {D} a tenu.","{a} y est allé avec tout et {D} est encore debout","Je viens de voir rentrer les troupes de {A}… ça fait mal au cœur","Refusé !! La porte {du} est restée fermée","Quel choc. Et c'est {D} qui reste debout"],
- xs:["À RIEN. Ça s'est joué à rien {au}","Il restait trois soldats et demi dans la garnison de {D} 😂","Encore un assaut comme ça et {le} tombe, je vous le dis","{D} tient, mais dans quel état…","J'ai cru que c'était bon pour {A}. J'ai vraiment cru.","La garnison de {D} tient avec des bouts de ficelle là"],
- xm:["Ils ont à peine rayé la peinture","{A} va devoir trouver autre chose, de face ça passera jamais","La garnison de {D} n'a même pas cligné des yeux","{d} doit être en train de boire un café tranquille","On dirait des vagues sur un rocher"],
- x2:["DEUX assauts coup sur coup et {D} tient toujours ???","Ils ont enchaîné deux rassemblements en quelques secondes, j'ai jamais vu ça ici","Double assaut {au}… et rien. {D} est inhumain","Bam. Bam. Et toujours debout. Respect {D}"],
- p:["{le} EST TOMB{e} 😱😱","{a} L'A FAIT !!!","Attendez… {D} vient de perdre {le} ???","Et {le} change de mains, tout le royaume a sauté de sa chaise","{a} vient d'arracher {le} à {D}, quelle folie","J'ai renversé mon café. {A} prend {le} ☕","La garnison de {D} vient de céder, c'est officiel","JE LE SAVAIS. {a} allait revenir plus fort","Quel rassemblement de {a}. Quel rassemblement."],
- pc:["Qui avait parié sur {A} ? Faites la queue 💰","{d} va revenir, c'est sûr. On perd pas {le} comme ça sans répondre","On en parlera encore dans un mois de celle-là","{a} a pris son temps et il a frappé juste","Maintenant il faut {lag} garder… et ça c'est une autre histoire","{d} doit être fou de rage devant son téléphone"],
- c:["Personne ne dort ce soir 😂","J'ai abandonné ma ferme pour regarder, tant pis","On me demande pourquoi je crie sur mon téléphone","Vivement que mon alliance ait ce niveau un jour…","On dirait une finale, manque plus que la pizza 🍕","Chut, ça repart","Regardez la carte autour {du}, y a des marches partout","Si vous voulez du calme, changez de royaume 😂","Moi je dis rien, j'admire","Je veux pas être dans leur infirmerie ce soir","Je rafraîchis la carte toutes les cinq secondes","C'est pour des soirées comme ça que je joue","Quelqu'un filme j'espère ?","Le reste du royaume, on range nos petites guerres, c'est ridicule à côté"],
- g:["Suivant.","On peut faire ça toute la nuit","{le} est ferm{e} pour ce soir, merci de votre visite 😎","Beau rassemblement hein. Mais non.","On a pas bougé et on bougera pas","Vous nous réveillez quand vous êtes prêts ?"],
- gp:["ON L'A 🔥🔥🔥","{le} est à la maison","Qui a dit que {D} était intouchable ?","Venez {lag} chercher maintenant","Première fois que mes mains tremblent sur un jeu","Merci à tous ceux qui étaient dedans, c'était énorme"],
- l:["On a pas dit notre dernier mot","Infirmerie pleine, moral intact","Respect {D}, mais on revient","Ok. On a compris. Le prochain sera différent","J'ai plus une seule infanterie debout 😭","Ça pique. On soigne et on y retourne"],
- lp:["Savourez bien, ça va pas durer","On a perdu {le}, pas la soirée","Bien joué {A}… maintenant tenez-{lag}","La nuit est longue","Je veux même pas voir mon infirmerie"],
- ps:["{a} l'a fait TOUT SEUL ?!","Attendez. Pas de rassemblement ? Juste {a} ?","{a} vient de prendre {le} en solo. Je suis sans voix","Il a pas attendu les autres, il a tapé, tapé, tapé. {le} est à {A}"],
- s:["Toujours {D} {au}. {A} prépare quelque chose, c'est trop calme…","Plus personne ne bouge {au}, j'aime pas ça","Le calme avant la tempête ?","Qui va craquer le premier ?","Ils soignent leurs troupes là, les deux camps. Ça va repartir d'un coup","J'ose même pas aller me coucher","Pronostic ? Moi je tiens {D} jusqu'au bout","Pronostic ? {A} y retourne avant la fin, c'est sûr"],
- t30:["Plus que 30 min. Si {A} veut {le}, c'est maintenant","30 min au compteur {au}, ça sent le dernier grand assaut"],
- t10:["10 MINUTES. Tout le monde retient son souffle","Dernières 10 min {au}… {A}, c'est l'heure des héros"],
- t3:["3 min… {A} il faut y aller LÀ","Fin dans 3 min, {D} touche plus à rien, respire plus"],
+ x:["{a} vient de se casser les dents {au} 😬","REPOUSSÉ !! {D} tient {le} 😱","Oh non… l'assaut de {a} s'est écrasé sur la garnison de {D}","{D} n'a pas bougé d'un centimètre, c'est quoi cette garnison","L'assaut de {A} {au} n'est pas passé 💥","{D} a encore tenu {le}, faut que je respire","{a} y est allé avec tout et {D} est encore debout","Je viens de voir rentrer les troupes de {A}… ça fait mal au cœur","Refusé !! La porte {du} est restée fermée","Quel choc {au}. {D} est encore debout"],
+ xs:["Ça s'est joué à RIEN {au}","Il restait trois soldats et demi dans la garnison de {D} 😂","Encore un assaut comme ça et {le} tombe, je vous le dis","{D} tient {le}, mais dans quel état…","J'ai cru que c'était bon pour {A}. J'ai vraiment cru.","La garnison de {D} tient avec des bouts de ficelle là"],
+ xm:["{A} n'a presque rien enlevé à la garnison de {D}","{A} va devoir trouver autre chose, de face ça passera jamais","La garnison de {D} n'a même pas cligné des yeux","{d} doit être en train de boire un café tranquille","{A} attaque, {D} ne bouge pas. Toujours pareil {au}"],
+ x2:["DEUX assauts coup sur coup et {D} tient toujours ???","{A} a enchaîné deux rassemblements en quelques secondes, j'ai jamais vu ça ici","Double assaut {au}… et rien. {D} est inhumain","Deux assauts d'affilée et {D} est encore debout. Respect"],
+ p:["{le} EST TOMB{e} 😱😱","{a} A PRIS {le} !!!","Attendez… {D} vient de perdre {le} ???","Et {le} change de mains, tout le royaume a sauté de sa chaise","{a} vient d'arracher {le} à {D}, quelle folie","J'ai renversé mon café. {A} prend {le} ☕","La garnison de {D} vient de céder, c'est officiel","JE LE SAVAIS. {a} allait revenir plus fort","Quel rassemblement de {a} {au}. Quel rassemblement."],
+ pc:["Ceux qui avaient parié sur {A} ont bien fait 💰","{d} va revenir, c'est sûr. On perd pas {le} comme ça sans répondre","On parlera encore dans un mois de cette prise {du}","{a} a pris son temps et il a frappé juste","Maintenant {A} doit {lag} garder… et ça c'est une autre histoire","{d} doit être fou de rage devant son téléphone"],
+ c:["Je lâche pas la bataille {du} des yeux","J'ai laissé mes récoltes pour regarder la bataille {du}","Vivement que mon alliance ait le niveau de {A} et de {D} un jour…","{A} contre {D}, on dirait une finale","Attention, ça repart {au}","Regardez la carte autour {du}, y a des marches partout","Si vous voulez du calme, changez de royaume 😂","Moi je regarde {A} et {D}, et j'admire","Je voudrais pas être dans l'infirmerie de {A} aujourd'hui","Je rafraîchis la carte {du} toutes les cinq secondes","C'est pour des batailles comme ça que je joue","Quelqu'un filme la bataille {du} j'espère ?","Nos petites guerres à nous sont ridicules à côté de {A} contre {D}"],
+ g:["Au suivant. {le} ne bouge pas","{A}, on peut tenir encore longtemps comme ça","{le} est ferm{e} aux visiteurs, merci d'être passés 😎","Beau rassemblement {A}. Mais non.","On a pas bougé {au} et on bougera pas","{A}, vous nous réveillez quand vous êtes prêts ?"],
+ gp:["ON L'A 🔥🔥🔥 {le} est à nous","{le} est à la maison","Qui a dit que {D} était intouchable ?","Venez {lag} chercher maintenant, {D}","Première fois que mes mains tremblent sur un jeu","Merci à tous ceux qui étaient dans le rassemblement, c'était énorme"],
+ l:["On a pas dit notre dernier mot {au}","Infirmerie pleine, moral intact. On revient","Respect {D}, mais on revient","Ok {D}, le prochain rassemblement sera différent","J'ai plus une seule infanterie debout 😭","Ça pique. On soigne et on y retourne"],
+ lp:["Savourez bien {A}, ça va pas durer","On a perdu {le}, pas la bataille","Bien joué {A}… maintenant tenez-{lag}","On va essayer de {lag} reprendre à {A}","Je veux même pas voir mon infirmerie"],
+ ps:["{a} A PRIS {le} TOUT SEUL ?!","Attendez. Pas de rassemblement {au} ? Juste {a} ?","{a} vient de prendre {le} en solo. Je suis sans voix","{a} a pas attendu les autres, il a tapé, tapé, tapé. {le} est à {A}"],
+ s:["Toujours {D} {au}. {A} doit préparer quelque chose","Plus personne ne bouge {au}, j'aime pas ça","{D} tient {le} et {A} n'attaque plus. Ça va repartir ?","Qui va craquer en premier, {A} ou {D} ?","Les deux camps soignent leurs troupes {au}. Ça va repartir d'un coup","J'ose même pas poser mon téléphone pendant la bataille {du}","Mon pronostic {au} ? {D} tient jusqu'au bout","Mon pronostic {au} ? {A} y retourne avant la fin, c'est sûr"],
+ t30:["Plus que 30 min {au}. Si {A} veut {lag} prendre, c'est maintenant","30 min au compteur {au}, {A} va sûrement tout envoyer"],
+ t10:["10 MINUTES {au}. Tout le monde retient son souffle","Dernières 10 min {au}… {A}, c'est maintenant ou jamais"],
+ t3:["3 min… {A} il faut y aller LÀ","Fin dans 3 min {au}, {D} touche plus à rien, respire plus"],
  c10:["10 min et {D} verrouille {le} pour de bon","{A} a 10 min pour réagir, après c'est le contrôle total pour {D}","Contrôle total de {D} dans 10 min… ça va forcément repartir"],
  c3:["{A} !!! C'est maintenant ou jamais","3 min avant le contrôle total de {D}… je respire plus"],
  f:["C'EST FINI. {W} garde {le}. Quelle bataille 👏","Terminé !! {le} reste à {W}. J'ai plus de voix"],
- fc:["Applaudissements pour les deux, sérieusement. C'était immense","Je vais me coucher avec des étoiles dans les yeux","Demain tout le monde se réveille avec l'infirmerie pleine 😂","On remet ça la semaine prochaine ?","Merci pour le spectacle, vraiment","Bon. Maintenant on respire."],
- fr:["Je me remets toujours pas du match {du} hier","Quelqu'un a revu le match {du} ? Quel niveau","Le match {du}… on en a pour la semaine à en parler"]};
+ fc:["Applaudissements pour {A} et pour {D}, c'était immense","Il va y avoir du monde dans les infirmeries de {A} et de {D} 😂","On remet ça la semaine prochaine {au} ?","Merci à {A} et à {D} pour le spectacle, vraiment","Quelle bataille {au}. Maintenant on respire"],
+ fr:["Je me remets toujours pas de la bataille {du} hier","Vous avez vu la bataille {du} hier ? Quel niveau","La bataille {du} d'hier… on va en parler toute la semaine"]};
 /* chat d'alliance (quand on est dans la bataille) */
 const V432_A={
- x:["C'est rien, on soigne et on y retourne","Pas grave chef, on a vu ce qu'ils ont dans le ventre","On relance dès que tout le monde est soigné ?","Mince. On était tous dedans pourtant","Ils sont solides, mais ils sont fatigués aussi"],
- xs:["ON Y ÉTAIT PRESQUE. On relance tout de suite, leur garnison est à genoux","Leur garnison a pris très cher, faut pas leur laisser le temps de respirer"],
- h:["ILS SONT PASSÉS À CÔTÉ 😂 garnison pleine svp","ON A TENU contre {a} !!!","Recomplétez vos marches dans la garnison, ils vont revenir","Mon cœur va lâcher mais on tient {le} 😅","C'est ça une alliance !! Personne ne sort de la garnison","Encore un comme ça et ils auront plus personne à envoyer"],
- hs:["C'est passé à un cheveu… RENFORTS dans la garnison, vite","On a tenu mais on est à moitié vides, complétez la garnison maintenant"],
- p:["{a} QUEL RASSEMBLEMENT 🔥🔥","On {lag} tient, on {lag} lâche plus","J'étais dedans. J'étais DEDANS !!","On l'a fait… on l'a vraiment fait","J'ai crié tellement fort que j'ai réveillé quelqu'un"],
- ps:["TOUT SEUL ?! 🔥🔥","Même pas eu le temps d'envoyer mes troupes","{a} a pas attendu le rassemblement. Voilà. C'est fait"],
- pm:["Merci chef, c'était magnifique","CHEF !!! 🔥🔥","Je te suis où tu veux {a}, à n'importe quelle heure","{a} est injouable ce soir"],
- v:["On l'a perdu… on se regroupe et on revient","Ils ont mis tout ce qu'ils avaient, ils pourront pas le faire deux fois"]};
+ x:["C'est rien, on soigne et on y retourne","Pas grave chef, on a vu ce qu'ils ont dans le ventre","On relance dès que tout le monde est soigné ?","Mince, on était pourtant nombreux dans ce rassemblement","La garnison de {D} est solide, mais elle fatigue aussi"],
+ xs:["ON Y ÉTAIT PRESQUE. On relance tout de suite, leur garnison est à genoux","La garnison de {D} a pris très cher, faut pas leur laisser le temps de respirer"],
+ h:["{a} EST PASSÉ À CÔTÉ 😂 garnison pleine svp","ON A TENU contre {a} !!!","Recomplétez vos marches dans la garnison, {A} va revenir","Mon cœur va lâcher mais on tient {le} 😅","C'est ça une alliance !! Personne ne sort de la garnison","Encore un assaut comme ça et {A} aura plus personne à envoyer"],
+ hs:["C'est passé à un cheveu… RENFORTS dans la garnison, vite","On a tenu {le} mais on est à moitié vides, complétez la garnison maintenant"],
+ p:["{a} QUEL RASSEMBLEMENT 🔥🔥","On {lag} tient, on {lag} lâche plus","J'étais dans le rassemblement !! {le} est à nous","On a pris {le}… on l'a vraiment fait","J'ai crié tellement fort que tout le monde m'a regardé. {le} est à nous !!"],
+ ps:["TOUT SEUL ?! 🔥🔥 {a}, quel monstre","Même pas eu le temps d'envoyer mes troupes, {a} avait déjà fini","{a} a pas attendu le rassemblement, il a pris {le} tout seul"],
+ pm:["Merci chef, c'était magnifique","CHEF !!! 🔥🔥 {le} est à nous","Je te suis où tu veux {a}, à n'importe quelle heure","{a} est injouable aujourd'hui"],
+ v:["On a perdu {le}… on se regroupe et on revient","Ils ont mis tout ce qu'ils avaient {au}, ils pourront pas le faire deux fois"]};
 const v432Id=B=>B.key+":"+B.sid;   /* v5.08 : une bataille = un jour ET un bâtiment (avant : le jour seulement, donc la 1re bataille finie privait les autres de leur fin) */
 function v432U(){ const W=worldState(), X=W.v432||(W.v432={u:{},fin:{}}); X.u=X.u||{}; X.fin=X.fin||{}; return X; }
 function v432Pick(T,k){ const L=T[k]||[], U=v432U().u, t=now(), id=i=>(T===V432_A?"a":"")+k+i, F=L.map((_,i)=>i).filter(i=>!(t-(U[id(i)]||0)<36*36e5)); for(const q in U) if(t-U[q]>40*36e5) delete U[q]; if(!F.length) return null; const i=F[Math.floor(Math.random()*F.length)]; U[id(i)]=t; return L[i]; }
 function v432Txt(s,e,B,w){ if(!s) return null; const P=v432L(B.sid), g=x=>x?`[${x}]`:"les Rebelles", V={A:g(e.a),a:v432N(e.al)||g(e.a),D:g(e.d),d:(e.dl&&v432N(e.dl))||g(e.d),W:g(w),le:P.le,du:P.du,au:P.au,e:P.f?"ÉE":"É",lag:P.f?"la":"le"};
-  let r=s.replace(/\{(\w+)\}/g,(m,k)=>V[k]!=null?V[k]:m).replace(/fermÉE/g,"fermée").replace(/fermÉ/g,"fermé"); if(/EST TOMB/.test(r)) r=r.replace(P.le,P.le.toUpperCase()); return r.charAt(0).toUpperCase()+r.slice(1); }
+  let r=s.replace(/\{(\w+)\}/g,(m,k)=>V[k]!=null?V[k]:m).replace(/fermÉE/g,"fermée").replace(/fermÉ/g,"fermé").replace(/\bde les Rebelles/g,"des Rebelles").replace(/(^|\s)à les Rebelles/g,"$1aux Rebelles").replace(/les Rebelles était intouchable/g,"les Rebelles étaient intouchables").replace(/([Ll]es Rebelles) est inhumain/g,"$1 sont inhumains").replace(/([Ll]es Rebelles) (tient|vient|n'a|a|est|va|doit|verrouille|touche|ne bouge)(?![a-zà-ÿ'])/g,(m,x,v)=>x+" "+({tient:"tiennent",vient:"viennent","n'a":"n'ont",a:"ont",est:"sont",va:"vont",doit:"doivent",verrouille:"verrouillent",touche:"touchent","ne bouge":"ne bougent"}[v])); r=r.replace(/((?:[.!?…]|\u{1F525})\s+)(le|la|les|du|des)(?=\s)/gu,(m,x,y)=>x+y[0].toUpperCase()+y.slice(1)); if(/EST TOMB/.test(r)) r=r.replace(P.le,P.le.toUpperCase()); return r.charAt(0).toUpperCase()+r.slice(1); }
 /* qui parle : des connectés, jamais un chef (eux, c'est Claude), jamais deux fois de suite les mêmes */
 function v432Qui(f,n,no){ const rec=new Set((chatStore().world||[]).slice(-14).map(m=>m.who)), L=allBots().filter(o=>o.bot&&!o.ghost&&!spIs(o)&&!v250Lead(o)&&botSim(o).state==="actif"&&botIsOn(o)&&!(no&&no.has(o.id))&&f(botSim(o).ally||"",o)).map(o=>[o,(rec.has(o.id)?1:0)+Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
   const out=[], tags=new Set(), nt=new Set(L.map(o=>botSim(o).ally||"")).size; for(const o of L){ if(out.length>=n) break; const g=botSim(o).ally||""; if(tags.has(g)&&nt>=n) continue; tags.add(g); out.push(o); } return out; }
@@ -33288,7 +33290,7 @@ function v432Fin(B,retro){ const X=B.v432, U=v432U(); if(!X||!X.e.some(e=>e.d)||
   if((typeof RTK!=="undefined"&&RTK.on)||t-B.end>14*36e5) return; const e=D[D.length-1], frais=t-fin<20*60e3;
   if(frais&&h>=4&&w) announce(`🏆 <b>[${w}]</b> remporte le choc des titans ${P.au}${fil?`, à ${fil.s} seconde${fil.s>1?"s":""} de la fin`:""} !`,t);
   if(h>=4||frais) v432Later(()=>{ const txt=frais?`fin de la bataille : ${w?`[${w}] garde ${P.le}`:"les Rebelles gardent le bâtiment"}, après ${v432Mots(n)} assauts${fil?`. ${fil.txt} !`:""}`:`la bataille s'est terminée il y a ${brDur(t-fin)} : ${w?`[${w}] a gardé ${P.le}`:"les Rebelles l'ont gardé"}, après ${v432Mots(n)} assauts ; tout le monde en reparle`;
-      const jeu=()=>{ const no=new Set(), sp=v432Qui(g=>g&&g!==a&&g!==b,3,no); let d=0; (frais?["f","fc","fc"]:["fr","fc","c"]).forEach((k,i)=>{ const s=v432Txt(v432Pick(V432_T,k),{...e,a:b,d:a},B,w||a); if(s&&sp[i]) v432Later(()=>v432Say(sp[i],"world",s),d); d+=7000+Math.random()*9000; }); };
+      const jeu=()=>{ const no=new Set(), sp=v432Qui(g=>g&&g!==a&&g!==b,3,no); let d=0; (frais?["f","fc","fc"]:["fr","fr"]).forEach((k,i)=>{ const s=v432Txt(v432Pick(V432_T,k),{...e,a:b,d:a},B,w||a); if(s&&sp[i]) v432Later(()=>v432Say(sp[i],"world",s),d); d+=7000+Math.random()*9000; }); };
       if(typeof brMode==="function"&&brMode()&&!v358Asleep()) v432Claude(B,[],e,h,"world",txt).then(ok=>{ if(!ok) jeu(); }); else jeu(); },frais?14000:25000); }
 { const _sf=scFinish; scFinish=function(B){ const was=!B||B.done; const r=_sf.apply(this,arguments); try{ if(!was&&B.done&&!B.sw&&!B.kv) v432Fin(B); }catch(e){ console.error("v432Fin",e); } return r; }; }
 /* une bataille jouée juste avant cette version (le duel du 25/12) : reconstruite à partir des rapports et des rassemblements encore en mémoire */
@@ -37283,7 +37285,7 @@ const V508_L={
  bw:[["m","ON L'A FAIT"],["m","Chef, merci. Vraiment."],["m","Le plus fort du royaume, il est chez nous. Voilà. C'est dit"]],
  bl:[["m","C'est passé à côté… la tête haute quand même"],["m","Ils ont été meilleurs ce soir, c'est tout"],["m","On le reprendra. On l'a déjà fait une fois"]],
  ec:[["s","Bon. Donc maintenant on sait"],["s","{W} au-dessus de tout le monde. C'était discutable hier, ça l'est plus"],["s","Une seule soirée, ça prouve rien"],["s","Une soirée comme ça ? Si, ça prouve"]],
- dm:[["s","J'ai raté le match. Racontez"],["s","Tu as raté le match de l'année et on est le 2 janvier"],["s","{W}. Je te laisse deviner la tête de {L}"]]};
+ dm:[["s","J'ai raté le match d'hier soir {au}. Qui a gagné ?"],["s","{W}, dans les toutes dernières secondes"],["s","Tu as raté le plus beau match depuis l'ouverture du royaume"]]};
 /* phrases du direct réservées à ce match : les autres batailles du jour ont déjà usé les leurs (jamais la même en 36 h) */
 const V508_T={
  x:["{D} tient. Encore. Je commence à comprendre pourquoi tout le monde en parlait","{a} repart les mains vides. Il va revenir, vous le savez comme moi","La porte a bougé. La porte a tenu","Assaut de {A} : non.","{d} vient de dire non devant tout le royaume","Tout ça pour rien… enfin non, pour le spectacle"],
@@ -37408,6 +37410,8 @@ CLARTÉ (passe avant tout le reste) :
 - Une réponse répond vraiment au message d'avant, et apporte quelque chose de nouveau.`;
 const V511_REP=`
 CLARTÉ : réponds à CE QU'IL DIT, avec des mots simples. N'ajoute pas un autre sujet (tes chantiers, tes ressources, tes achats, ta vie) s'il n'en parle pas. Pas d'image, pas de phrase mystérieuse. Ne parle d'une place (premier, deuxième, dépassé) qu'en disant dans quel classement, et seulement si tu en es sûr.`;
+const V511_UN=`
+CLARTÉ : une phrase simple et complète, qu'on comprend sans rien savoir d'autre : elle dit de qui et de quoi elle parle. Seulement les faits donnés. Pas d'image, pas de phrase mystérieuse.`;
 /* le fil de la conversation pendant une bataille : qui dit quoi, dans quel ordre (l'IA met ses mots) */
 function v511Fil(e,B,fin,ch){ const P=v432L(B.sid), R=a=>a[Math.floor(Math.random()*a.length)], chef=v432N(e.al), D=e.d?`[${e.d}]`:"les Rebelles", A=`[${e.a}]`;
   if(fin) return R([`quelqu'un annonce clairement le résultat ; le camp qui gagne est content ; le camp qui perd salue l'adversaire ou râle un peu ; un spectateur dit ce qu'il a préféré dans la bataille.`,`un spectateur qui arrive demande qui a gagné ${P.le} ; on lui répond exactement ; quelqu'un raconte le moment le plus fort parmi les faits ; un membre du camp perdant donne rendez-vous au prochain match.`]);
@@ -37428,6 +37432,38 @@ function v511Sujet(mt,t,on){ const L=[], R=a=>a[Math.floor(Math.random()*a.lengt
 function v511Propre(F,t){ const C=chatStore(), M=C.v511s||(C.v511s={}); for(const k in M) if(t-M[k]>6*864e5) delete M[k];
   return F.map(x=>{ const d=/^Ce soir (?:à )?(\d{1,2}) h/.exec(x.txt); if(d){ const D=new Date(x.t); D.setHours(+d[1],0,0,0); if(t>=D.getTime()) return null; } else if(/^(?:Ce soir|Demain)/.test(x.txt)&&t-x.t>2*36e5) return null;
       const txt=x.txt.replace(/le choc des titans/gi,"la grande bataille").replace(/choc des titans/gi,m=>m[0]==="C"?"Grande bataille":"grande bataille").replace(/[^.(]*n°1 du royaume en puissance[^.]*\.\s*/gi,"").replace(/\(\s+/g,"(").replace(/\s*\(\s*\)/g,""), k="f:"+txt.replace(/\d+/g,"").slice(0,46); return Object.assign({},x,{txt,k}); }).filter(x=>x&&!M[x.k]).slice(0,3); }
+
+/* un bond de puissance (v252) : comment il a fait, en clair (vu le 2/1 à 4 h 57 : « Anas a fait un bond de fou, personne l'a vu venir » — il venait de finir ses trois héros de la génération 2) */
+function v511Photo(){ try{ const h={}; for(const H of HEROES) if(owned(H.id)) h[H.id]=[(S.heroes[H.id]||{}).st||0,heroPower(H)]; let tr=0, b=0; for(const t of Object.values(S.troops||{})) for(const [T,n] of Object.entries(t)) tr+=n*UNIT_POWER[T-1]; for(const x of BLD) b+=bldPower(x.id,lvl(x.id)); return {h,tr:Math.round(tr),b:Math.round(b),r:Math.round(researchPower()),g:ggPower(S.gg)}; }catch(e){ return null; } }
+function v511Pourquoi(A){ const B=v511Photo(); if(!A||!A.h||!B) return ""; const H=Object.keys(B.h).map(id=>({id,d:B.h[id][1]-((A.h[id]||[0,0])[1]),a:(A.h[id]||[0])[0],st:B.h[id][0]})).filter(x=>x.d>0).sort((x,y)=>y.d-x.d), dh=H.reduce((a,x)=>a+x.d,0);
+  const G=[["h",dh],["t",B.tr-A.tr],["b",B.b-A.b],["r",B.r-A.r],["g",B.g-A.g]].filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]), tot=G.reduce((a,x)=>a+x[1],0); if(!(tot>0)) return "";
+  const nom=L=>L.length>1?L.slice(0,-1).join(", ")+" et "+L[L.length-1]:L[0], X=H.filter(x=>x.d>dh*.15).slice(0,3), g=X.length&&X.every(x=>HERO[x.id].gen===HERO[X[0].id].gen)?HERO[X[0].id].gen:0, fini=X.length&&X.every(x=>x.st>=30&&x.a<30);
+  const dit={h:()=>X.length?`il a fait monter ${X.length>1?"ses héros":"son héros"} ${nom(X.map(x=>HERO[x.id].n))}${g?` (génération ${g})`:""}${fini?", jusqu'à 5 étoiles":""}`:"",t:()=>"il a entraîné beaucoup de soldats d'un coup",b:()=>"il a terminé de gros bâtiments",r:()=>"il a terminé de grosses recherches",g:()=>"il a amélioré son équipement de gouverneur"};
+  return G.filter(x=>x[1]>=tot*.25).slice(0,2).map(x=>dit[x[0]]()).filter(Boolean).join(" ; "); }
+
+/* le nom d'un pack entre guillemets (« Pack Marque de Valeur Épique vaut le coup » ne se comprenait pas), et le bon moment de la journée (« calme ce soir » à 9 h) */
+function v511Pk(x){ x=String(x||"").trim(); return /^(?:tous|toutes|les?|la|un|une|mon|ma)\s|^l['’]/i.test(x)?x[0].toLowerCase()+x.slice(1):"« "+x+" »"; }
+const v511Pl=x=>/^(?:tous|toutes|les)\s/i.test(String(x||"").trim())?"valent":"vaut";
+function v511Mt(){ const h=parisH(now()); return h<5||h>=23?"cette nuit":h<12?"ce matin":h<18?"cet après-midi":"ce soir"; }
+
+/* questions et réponses toutes faites du royaume : la question a toujours une réponse VRAIE, et la réponse ne part pas si la question a été effacée (« déjà dite » il y a moins de 3 jours) */
+function v511Vu(x){ try{ x=v499Heure(String(x)); if(V499_LIB.test(x)) return false; let k=v499Cle(x); for(const w of x.match(/[A-ZÀ-Ý][a-zà-ÿ]{2,}/g)||[]) if(WORLD.v499n&&WORLD.v499n.has(w.toLowerCase())) k=k.replace(w.toLowerCase(),"").replace(/\s+/g," "); return k.length>14&&!!v499Deja(k,3); }catch(e){ return false; } }
+function v511Rep(b,txt,ms,a,t0,k){ setTimeout(()=>{ try{ if(!b||!botIsOn(b)) return;      // a = celui à qui il répond : si sa phrase n'est pas arrivée dans le chat (retenue, trop semblable à une autre…), on attend un peu, puis on se tait
+      if(a&&!(chatStore().world||[]).slice(-60).some(m=>m.who===a.id&&m.t>=t0-3e3)){ if((k||0)<3) v511Rep(b,txt,12e3,a,t0,(k||0)+1); return; }
+      BR_ANS[b.id]=now(); botSays(b,"world",txt); }catch(e){ console.error("v511",e); } },ms); }
+function v511Dit(x){ try{ return vxSeen(vxKey(String(x))); }catch(e){ return false; } }      // déjà dit récemment : botSays l'effacerait
+function v511RepQ(q,b){ for(let i=0;i<8;i++){ const a=v511RepQ1(q,b); if(!a) return ""; if(!v511Dit(a)) return a; } return ""; }
+function v511RepQ1(q,b){ try{ const s=botSim(b), R=vxR; q=String(q||"");
+  if(/combien en ligne|du monde en ligne/.test(q)){ const n=onl(allBots()).length; return n<8?"pas grand monde à cette heure":`${n<20?"une quinzaine":n<35?"une trentaine":n<65?"une cinquantaine":n<95?"pas loin de cent":"plus de "+Math.floor(n/50)*50}, à vue de nez`; }
+  if(/depuis combien de temps/.test(q)) return +String(b.id).slice(1)<400?"depuis l'ouverture du royaume":"";
+  if(/stratégie pour le Château/.test(q)) return R(["je monte juste ce qu'il faut pour débloquer le niveau suivant","Château d'abord, casernes juste derrière","je lance les gros chantiers avant d'aller dormir"]);
+  if(/montez quoi en ce moment/.test(q)){ const E=v499Etats(b).filter(e=>e.k==="avant"); return E.length?`moi je ${vxR(E).f}`:R(["mes casernes, il me faut des soldats","mon Académie, pour la recherche"]); }
+  if(/infanterie, cavalerie ou archers/.test(q)) return R(["les archers, c'est eux qui font mal à l'Ours","l'infanterie, sans elle rien ne tient","la cavalerie, elle va droit sur les archers"]);
+  if(/héros préféré/.test(q)){ const h=HERO[(s.team||[])[0]]; return h?`${h.n}, sans hésiter`:""; }
+  if(/accélérateurs pour les events/.test(q)) return R(["oui, surtout pour la Salle des Gouverneurs","la moitié, le reste part dans le Château","j'essaie, mais je craque souvent"]);
+  if(/pack|carte mensuelle|offre de la semaine/.test(q)) return R(["la carte mensuelle oui, le reste ça dépend de ton budget","regarde ce qu'il y a dedans : si ça te sert tout de suite, oui","moi j'attends l'offre de la semaine"]); }catch(e){ console.error("v511",e); } return ""; }
+try{ VX_LIFE.banter=[()=>vxR(["il y a du monde en ligne là ?","on est combien en ligne là ?",`le royaume est calme ${v511Mt()}`,"re tout le monde 👋"]),()=>vxR(["vous jouez depuis combien de temps ?","quelle est votre stratégie pour le Château ?","vous montez quoi en ce moment ?","infanterie, cavalerie ou archers, vous préférez quoi ?","votre héros préféré c'est qui ?","vous gardez vos accélérateurs pour les events ?"])];
+  VX_LIFE.pack=[()=>`${vxR(["le pack du jour","l'offre de la semaine","la carte mensuelle"])}, ${vxR(["ça vaut le coup ?","c'est rentable ?"])}`,()=>vxR(["vous prenez quoi comme pack en ce moment ?","je garde mes sous pour la prochaine génération de héros"])]; }catch(e){ console.error("v511",e); }
 
 /* ---------- le tri du jeu : ce que les faits ne disent pas tombe ---------- */
 const V511_LET="\\p{L}", V511_MOT=(s,f)=>new RegExp(`(?<![${V511_LET}])(?:${s})(?![${V511_LET}])`,f||"iu");
@@ -37475,7 +37511,7 @@ Réponds avec UN SEUL objet JSON : {"garde":[{"n":1,"texte":"..."}]}`;
   V511.n.ote+=L0.length-G.length; V511.d.push({t:now(),n:L0.length,g:G.length,w:W.filter(x=>x.why).map(x=>x.why+" ← "+String(x.l.texte).slice(0,90))}); if(V511.d.length>40) V511.d.shift();
   const pos={}; G.forEach((x,i)=>pos[x.n]=i+1); j.lignes=G.map((x,i)=>{ const l=Object.assign({},x.l); if(l.cite!=null){ const c=pos[+l.cite]||0; l.cite=c&&c<i?c:0; } return l; }); return JSON.stringify(j); }
 function v511Qui(l,sys){ const q=String(l.qui||"").trim(); const m=new RegExp(`(?:^|\\n)(?:- id )?"?${q.replace(/[^\w]/g,"")}"?\\s*[=:]\\s*([^:\\n]{2,40})`).exec(sys); return m?m[1].trim():q; }
-{ const _bc=brCall; brCall=async function(mode,sys,usr,maxTok){ if(typeof sys!=="string") return _bc.apply(this,arguments); const G=/"lignes"\s*:/.test(sys), R=!G&&/"reponse"\s*:/.test(sys); if(!G&&!R) return _bc.apply(this,arguments);
+{ const _bc=brCall; brCall=async function(mode,sys,usr,maxTok){ if(typeof sys!=="string") return _bc.apply(this,arguments); const G=/"lignes"\s*:/.test(sys), R=!G&&/"reponse"\s*:/.test(sys); if(!G&&!R) return /"texte"\s*:/.test(sys)&&!/"garde"\s*:/.test(sys)?_bc.call(this,mode,(sys.includes(V266_MARK)?"":V266_MARK)+sys+V511_UN,usr,maxTok):_bc.apply(this,arguments);
     const s=(sys.includes(V266_MARK)?"":V266_MARK)+sys+(G?V511_CLAIR:V511_REP), appel=(m,a,b,c)=>_bc.call(this,m,a,b,c), r=await appel(mode,s,usr,maxTok); if(!G) return r; try{ return await v511Relit(mode,sys,usr,r,appel); }catch(e){ console.error("v511",e); return r; } }; }
 /* ===== 98zzzzZzzzZzsc-gm21.js ===== */
 /* 🔒 GM21 — L'ORGUEIL DE SPARTAN (SECRET : ne JAMAIS en parler à Anas, même un mot).
@@ -37486,7 +37522,8 @@ function v511Qui(l,sys){ const q=String(l.qui||"").trim(); const m=new RegExp(`(
    1) GM21_J € par jour de plus qu'avant (≈ 50 000 € par mois au lieu de 30 000 €), SEULEMENT tant que sa qualité ne dépasse pas celle d'Anas de 4 % : il revient, il ne s'envole pas ;
    2) tout sur sa marche principale : la 2e marche attend que les 12 pièces de la 1re soient au niveau 100 ;
    3) il se sert de ses Étoiles comme tout le monde ; 4) il passe VIP 12 avec ses propres gemmes (2 gemmes le point, prix de tous) : le royaume le voit, c'est sa réponse.
-   Il ne dit rien : froid, respectueux. La « belle » (3e match) se décide à la main, sur sa sauvegarde, quand il est prêt. Préfixe gm21. */
+   Il ne dit rien : froid, respectueux. La « belle » (3e match, Sanctuaire n°3) se décide à la main, sur sa sauvegarde, quand il est prêt : visée le vendredi 22/1, une semaine avant la Bataille du Roi (pas le 8/1).
+   Mesuré (16 jours rejoués, Anas absent) : il achète tout ce que la boutique vend (1 350 à 2 000 € par jour) ; sa 1re marche est entièrement au niveau 100 le 14/1 au lieu de la fin du mois ; total 45 400 € le 16/1. Préfixe gm21. */
 const GM21_T0=Date.UTC(2027,0,2,5), GM21_J=700, GM21_AV=1.04;
 function gm21On(t){ return typeof S!=="undefined"&&S.cr0===1796324762056&&(t||now())>=GM21_T0; }
 function gm21W(){ const W=worldState(); return W.gm21||(W.gm21={x:0,t:GM21_T0}); }
